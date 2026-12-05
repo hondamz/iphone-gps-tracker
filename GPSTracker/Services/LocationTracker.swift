@@ -130,7 +130,8 @@ final class LocationTracker {
         lastLocation = location
         guard shouldStore(location) else { return }
 
-        context.insert(TrackPoint(location: location, source: source, tripCategory: settings.tripCategory))
+        context.insert(TrackPoint(location: location, source: source, tripCategory: settings.tripCategory,
+                                  vehicleUID: settings.currentVehicleUID))
         do {
             try context.save()
         } catch {

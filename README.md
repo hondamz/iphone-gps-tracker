@@ -7,7 +7,7 @@ Simulations-Betriebsarten (Mainz/Paderborn/Deutschland und Flughafen Köln/Bonn)
 
 | | |
 |---|---|
-| **Status** | v0.11.2 (Build 18) – Screenshots in der Funktionsbeschreibung; Build 0.11.0 (16) in TestFlight hochgeladen (31.10.2026) |
+| **Status** | v0.13.1 (Build 23) – Exportverschlüsselung in der Info.plist erklärt; seit 0.13.0 aktuelles Fahrzeug auf der Live-Karte (geht mit jedem Punkt an den Viewer), Nebenkosten je Beleg (Waschen, Scheibenreiniger, Sonstiges – auch ohne Tanken); seit 0.12.1 Backup im Hintergrund; seit 0.12.0 Fahrzeuge, Reiter „Tanken“, Abgleich mit dem Tracking-Viewer; in TestFlight: 0.13.0 (22), seit 05.12.2026 |
 | **Plattform** | iPhone, iOS 18+ · Swift 6 · SwiftUI · SwiftData · MapKit |
 | **Repository** | `<privates Git-Repo>` (privater Git-Server, privat) |
 | **Lokaler Ordner** | `iphone-gps-tracker` (Git-Arbeitskopie, Synology Drive) |
@@ -77,12 +77,21 @@ Jeder Push mit Änderungen an der App bekommt eine eigene Software-Version:
 | 0.11.0 | 16 | `v0.11.0` | Neue Bundle-ID `io.github.hondamz.gpstracker` |
 | 0.11.1 | 17 | `v0.11.1` | Datenschutzerklärung `docs/datenschutz.md` (nur Doku) |
 | 0.11.2 | 18 | `v0.11.2` | Screenshots in `docs/funktionen.md` (nur Doku) |
+| 0.12.0 | 19 | `v0.12.0` | Fahrzeuge, Reiter „Tanken“, Abgleich mit dem Viewer (`/api/v1/sync`), Backup Format 3 |
+| 0.12.1 | 20 | `v0.12.1` | Backup-Wiederherstellung im Hintergrund, mit Fortschrittsanzeige, ~30× schneller |
+| 0.12.2 | 21 | `v0.12.2` | Backup erstellen im Hintergrund, mit Fortschrittsanzeige |
+| 0.13.0 | 22 | `v0.13.0` | Aktuelles Fahrzeug (Live-Karte, je Punkt `vehicleUid`), Nebenkosten je Beleg, Einstellungen umsortiert |
+| 0.13.1 | 23 | `v0.13.1` | `ITSAppUsesNonExemptEncryption = NO` (keine Exportfrage mehr beim Upload) |
 
 ¹ Build-Nummer wurde vor v0.3.0 noch nicht hochgezählt.
 
 ## Test-Builds (TestFlight)
 
-Verteilt wird der Release-Build (Xcode: *Product → Archive*, danach *Distribute App → TestFlight*). Er enthält
+Verteilt wird der Release-Build (Xcode: *Product → Archive*, danach *Distribute App → TestFlight*). Ohne Organizer geht
+es auch im Terminal mit der Apple-ID, die in Xcode angemeldet ist: `xcodebuild … -configuration Release
+-destination 'generic/platform=iOS' -allowProvisioningUpdates archive`, danach `xcodebuild -exportArchive` mit
+ExportOptions `method = app-store-connect`, `destination = upload`. Die Frage nach der Exportverschlüsselung entfällt
+seit 0.13.1 (`ITSAppUsesNonExemptEncryption = NO`, nur iOS-eigene Verschlüsselung). Der Release-Build enthält
 keine privaten Voreinstellungen, Tester starten mit vier leeren Serverzielen und können selbst einen Server eintragen:
 
 - `PrivateDefaults.json` ist in der Release-Konfiguration ausgeschlossen (`EXCLUDED_SOURCE_FILE_NAMES`), der Code
@@ -119,10 +128,10 @@ Config/Info.plist         Hintergrundmodi, BGTask-ID, ATS (lokales Netz), Dateif
 Config/Base.xcconfig      bindet die private Config/Local.xcconfig ein (Team-ID); Vorlagen *.example.*
 GPSTracker/
   App/                    App-Einstieg, Tab-Struktur
-  Model/                  SwiftData-Modell TrackPoint + Austauschformat TrackPointRecord
+  Model/                  SwiftData-Modelle TrackPoint, Vehicle, FuelEntry + Austauschformate (Records)
   Services/               LocationTracker, UploadService (pro Ziel), TrackUploader, BackupService,
-                          SettingsStore, KeychainStore
-  Views/                  Live-Karte, Verlauf, GPS-Daten, Einstellungen, Serverziel-Details
+                          SettingsStore, KeychainStore, FuelSyncService (Abgleich Fahrzeuge/Tanken)
+  Views/                  Live-Karte, Verlauf, GPS-Daten, Tanken, Fahrzeuge, Einstellungen, Serverziel-Details
   Support/                Formatierung, Genauigkeitsbewertung, Segmentierung der Spur
   Resources/              SimulationRoutes.json (Routen, Ausflüge), AirportGraph.json (Flughafen-Wegenetz)
 tools/                    build_simulation_routes.py (Routen/Wegenetz aus OSM/OSRM/BRouter),
@@ -142,6 +151,6 @@ Weitere Details siehe [docs/anforderungen.md](docs/anforderungen.md).
 
 ---
 
-*Öffentlicher Export (Version 0.11.2). Private Voreinstellungen: `Config/PrivateDefaults.example.json` nach
+*Öffentlicher Export (Version 0.13.1). Private Voreinstellungen: `Config/PrivateDefaults.example.json` nach
 `GPSTracker/Resources/PrivateDefaults.json` kopieren, Signatur: `Config/Local.example.xcconfig` nach
 `Config/Local.xcconfig`.*

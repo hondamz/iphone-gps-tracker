@@ -227,6 +227,9 @@ nonisolated struct SettingsSnapshot: Codable, Sendable {
     var maxAccuracy: Double
     var historyDefaultRange: HistoryRange
     var deviceID: String
+    /// Abgleich Fahrzeuge/Tanken mit dem Tracking-Viewer (seit 0.12.0; fehlt in älteren Backups).
+    var fuelSyncEnabled: Bool?
+    var fuelSyncTarget: Int?
 }
 
 /// Alle App-Einstellungen, persistiert in UserDefaults (Passwort in der Keychain).
@@ -254,6 +257,12 @@ final class SettingsStore {
         static let backupFolderName = "backupFolderName"
         static let lastScheduledRunAt = "lastScheduledRunAt"
         static let lastBackupAt = "lastBackupAt"
+        static let fuelSyncEnabled = "fuelSyncEnabled"
+        static let fuelSyncTarget = "fuelSyncTarget"
+        static let fuelSyncSince = "fuelSyncSince"
+        static let lastFuelSyncAt = "lastFuelSyncAt"
+        static let lastVehicleUID = "lastVehicleUID"
+        static let currentVehicleUID = "currentVehicleUID"
         static let legacyPasswordAccount = "server-password"
         static func passwordAccount(_ target: Int) -> String { "server-password-\(target)" }
     }
@@ -290,6 +299,18 @@ final class SettingsStore {
     var backupFolderName: String? { didSet { defaults.set(backupFolderName, forKey: Key.backupFolderName) } }
     var lastScheduledRunAt: Date? { didSet { defaults.set(lastScheduledRunAt, forKey: Key.lastScheduledRunAt) } }
     var lastBackupAt: Date? { didSet { defaults.set(lastBackupAt, forKey: Key.lastBackupAt) } }
+    /// Fahrzeuge und Tankvorgänge mit dem Tracking-Viewer abgleichen (aus = alles nur lokal).
+    var fuelSyncEnabled: Bool { didSet { defaults.set(fuelSyncEnabled, forKey: Key.fuelSyncEnabled) } }
+    /// Serverziel (1–4), über das abgeglichen wird – Adresse und Anmeldung wie bei der Übertragung.
+    var fuelSyncTarget: Int { didSet { defaults.set(fuelSyncTarget, forKey: Key.fuelSyncTarget) } }
+    /// Serverzeit des letzten Abgleichs (`server_time`), Ausgangspunkt für „was ist neu“.
+    var fuelSyncSince: String? { didSet { defaults.set(fuelSyncSince, forKey: Key.fuelSyncSince) } }
+    var lastFuelSyncAt: Date? { didSet { defaults.set(lastFuelSyncAt, forKey: Key.lastFuelSyncAt) } }
+    /// Zuletzt beim Tanken gewähltes Fahrzeug (wird vorausgewählt).
+    var lastVehicleUID: String? { didSet { defaults.set(lastVehicleUID, forKey: Key.lastVehicleUID) } }
+    /// Aktuelles Fahrzeug (Live-Karte): wird mit jedem neuen Punkt gespeichert und übertragen, beim Tanken
+    /// vorausgewählt. `nil` = kein Fahrzeug (z. B. zu Fuß oder mitgefahren).
+    var currentVehicleUID: String? { didSet { defaults.set(currentVehicleUID, forKey: Key.currentVehicleUID) } }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -311,6 +332,12 @@ final class SettingsStore {
         backupFolderName = defaults.string(forKey: Key.backupFolderName)
         lastScheduledRunAt = defaults.object(forKey: Key.lastScheduledRunAt) as? Date
         lastBackupAt = defaults.object(forKey: Key.lastBackupAt) as? Date
+        fuelSyncEnabled = defaults.bool(forKey: Key.fuelSyncEnabled)
+        fuelSyncTarget = defaults.object(forKey: Key.fuelSyncTarget) as? Int ?? 4
+        fuelSyncSince = defaults.string(forKey: Key.fuelSyncSince)
+        lastFuelSyncAt = defaults.object(forKey: Key.lastFuelSyncAt) as? Date
+        lastVehicleUID = defaults.string(forKey: Key.lastVehicleUID)
+        currentVehicleUID = defaults.string(forKey: Key.currentVehicleUID)
         if let id = defaults.string(forKey: Key.deviceID) {
             deviceID = id
         } else {
@@ -399,7 +426,8 @@ final class SettingsStore {
             uploadMode: uploadMode,
             scheduledMinutes: scheduledMinutes, liveIntervalSeconds: liveIntervalSeconds,
             minDistance: minDistance, maxAccuracy: maxAccuracy,
-            historyDefaultRange: historyDefaultRange, deviceID: deviceID
+            historyDefaultRange: historyDefaultRange, deviceID: deviceID,
+            fuelSyncEnabled: fuelSyncEnabled, fuelSyncTarget: fuelSyncTarget
         )
     }
 
@@ -430,5 +458,7 @@ final class SettingsStore {
         maxAccuracy = s.maxAccuracy
         historyDefaultRange = s.historyDefaultRange
         deviceID = s.deviceID
+        if let on = s.fuelSyncEnabled { fuelSyncEnabled = on }
+        if let target = s.fuelSyncTarget, ServerTarget.slots.contains(target) { fuelSyncTarget = target }
     }
 }

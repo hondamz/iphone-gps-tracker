@@ -56,11 +56,26 @@ Stand: v0.5.0 (04.10.2026)
 | `course`, `courseAccuracy` | Double | Grad (0 = Nord), < 0 = ungültig |
 | `appVersion` | String? | Software-Version bei der Aufzeichnung (`nil` = vor v0.3.0) |
 | `tripCategory` | String? | `private` oder `business`; `nil` = vor v0.10.0 aufgezeichnet. Wird beim Speichern aus `SettingsStore.tripCategory` übernommen und danach nicht mehr geändert |
+| `vehicleUID` | String? | aktuelles Fahrzeug (`Vehicle.uid`) beim Speichern, aus `SettingsStore.currentVehicleUID`; `nil` = keins bzw. vor v0.13.0. Geht als `vehicleUid` an den Server |
 | `source` | String | `gps` oder `simulation-germany` / `simulation-cgnAirport` (Standard `gps`, auch für Altbestand) |
 | `uploadedAt1`, `uploadedAt2`, `uploadedAt3` | Date? | Zeitpunkt der Übertragung an Ziel 1/2/3, `nil` = offen. `uploadedAt1` hieß in v0.1 `uploadedAt` (`@Attribute(originalName:)` → automatische Migration) |
 
 `TrackPointRecord` ist die gleiche Struktur als `Codable`-Wert für das Backup (liest auch das v0.1-Feld
 `uploadedAt` als Ziel 1). An den Server geht eine schlanke Variante ohne die Übertragungsfelder.
+
+`Vehicle` und `FuelEntry` (SwiftData, seit 0.12.0):
+
+| Feld | Bedeutung |
+|---|---|
+| `uid` (unique) | geräteübergreifende ID, identisch mit der `uid` im Tracking-Viewer |
+| Vehicle: `name`, `plate`, `fuel`, `kind`, `active`, `note` | Fahrzeugdaten; `fuel` als Text (bekannte Werte siehe `FuelKind`, Fremdwerte aus dem Web bleiben erhalten) |
+| FuelEntry: `vehicleUID`, `date`, `amount`, `unit` (`l`/`kWh`), `priceTotal`, `odometerKm`, `fullTank`, `note` | ein Tank- bzw. Ladevorgang (Beleg); `amount` 0 = nur Nebenkosten (seit 0.13.0) |
+| FuelEntry: `washCost`, `washerFluidCost`, `otherCost`, `otherNote` | Nebenkosten (seit 0.13.0, optional; zusammengefasst als `FuelExtras`) |
+| `updatedAt` | Zeit der letzten Bearbeitung – entscheidet Konflikte (neuere gewinnt) |
+| `dirty` | lokal geändert, noch nicht beim Server |
+| `deletedAt` | lokal gelöscht; der Eintrag bleibt bis zum erfolgreichen Abgleich stehen und wird dann entfernt. Ohne Abgleich bleibt er unsichtbar liegen |
+
+`VehicleRecord`/`FuelEntryRecord` sind die `Codable`-Varianten fürs Backup.
 
 `ServerTarget` (in UserDefaults als JSON unter `serverTargets`, immer genau IDs 1–4; Ziel 4 mit `ServerTarget.preset(4)` = Viewer über Tailscale vorbelegt):
 `id`, `name`, `enabled`, `url`, `account`, `lastUploadAt`. Passwörter liegen in der Keychain
@@ -160,8 +175,30 @@ Stand: v0.5.0 (04.10.2026)
 ### Backup
 - Ordner per `fileImporter(.folder)`, gespeichert als Security-Scoped Bookmark.
 - Datei `GPSTracker-Backup-YYYYMMDD-HHMMSS.json`: `formatVersion`, `createdAt`, `appVersion`,
-  `settings` (ohne Passwort/Ordner), `points`.
-- Wiederherstellung fügt Punkte ein; dank `@Attribute(.unique)` auf `id` entstehen keine Duplikate.
+  `settings` (ohne Passwort/Ordner), `points`, ab Format 3 (v0.12.0) `vehicles` und `fuelEntries` (ohne gelöschte).
+- Erstellen (seit 0.12.2) läuft asynchron: `PointExporter` (`@ModelActor`) liest die Punkte im eigenen
+  Hintergrund-Kontext seitenweise (5000, sortiert nach `timestamp`, `id`) als `TrackPointRecord`; Fahrzeuge,
+  Tankvorgänge und Einstellungen kommen aus dem Hauptkontext; Kodieren + Schreiben in `Task.detached`.
+- Wiederherstellung (seit 0.12.1) läuft asynchron: JSON-Dekodieren in `Task.detached`, Punkte schreibt der
+  `@ModelActor` `PointImporter` in einem eigenen Hintergrund-Kontext. Er lädt vorab nur die vorhandenen IDs
+  (`propertiesToFetch = [\.id]`), legt nur fehlende Punkte an (vorhandene bleiben unverändert – kein Upsert) und
+  speichert alle 5000 Punkte. `BackupService.progress` (`BackupProgress`, für Erstellen und Wiederherstellen) treibt das Hinweisfenster in `ContentView`.
+  `TrackPoint` ist dafür `nonisolated`. (Vorher: Einfügen auf dem MainActor mit `.unique`-Upsert je Punkt, ~60 s bei
+  28 000 Punkten bei eingefrorener Oberfläche.)
+- Fahrzeuge/Tankvorgänge werden über `uid` zusammengeführt: fehlende angelegt, vorhandene nur durch neuere Fassungen
+  ersetzt; lokal gelöschte holt das Backup zurück (als neue Bearbeitung, damit es beim Abgleich auch eine Löschung auf
+  dem Server überstimmt). Alles Übernommene ist `dirty` und geht beim nächsten Abgleich an den Server.
+
+### Abgleich Fahrzeuge & Tanken (seit 0.12.0)
+- `FuelSyncService` (`@Observable`, MainActor). Aktiv nur mit `fuelSyncEnabled` und gültigem Ziel `fuelSyncTarget`;
+  Adresse: Ingest-URL des Ziels mit `…/sync` statt `…/ingest`, Anmeldung wie beim Upload (Basic Auth).
+- Auslöser: jede Änderung (2 s entprellt), App wird aktiv, `NWPathMonitor` meldet wieder Netz, Knopf „Jetzt abgleichen“.
+- Ablauf: alle `dirty`-Einträge und Löschungen senden, dazu `since` (Serverzeit des letzten Abgleichs). Unverändert
+  gebliebene gesendete Einträge werden sauber markiert, bestätigte Löschungen endgültig entfernt; vom Server
+  zurückkommende Fassungen übernimmt die App nur, wenn sie neuer sind (`updatedAt`). Danach `fuelSyncSince = server_time`.
+- Nebenkosten (seit 0.13.0): Antwortet ein Viewer ohne die Felder `wash_cost` usw. (vor 0.23.0), erkennt das
+  `SyncDTO.Fuel` (`extrasKnown = false`); die App behält dann ihre lokalen Nebenkosten und lässt den Eintrag `dirty`.
+- Zielwechsel setzt `since` zurück (voller Abgleich). Format: `docs/server-schnittstelle.md`, Abschnitt „Abgleich“.
 
 ### Verteilte Builds (seit 0.9.2)
 - Release-Konfiguration des Targets: `EXCLUDED_SOURCE_FILE_NAMES = PrivateDefaults.json`, `PrivateDefaults.shared`
@@ -197,4 +234,5 @@ Stand: v0.5.0 (04.10.2026)
 | Private Werte nicht im Code | Server-Vorbelegung in `Resources/PrivateDefaults.json`, Team-ID in `Config/Local.xcconfig` (beide in `.gitignore`); ermöglicht den bereinigten GitHub-Export (`tools/export_github.sh` mit Sperrliste) |
 | ATS-Ausnahme `ts.net` (inkl. Subdomains) | Tailscale verschlüsselt selbst (WireGuard); http zu `*.ts.net` ist daher unkritisch. Tailscale-IPs (100.64/10) lassen sich per ATS nicht freigeben → App warnt |
 | `NSAllowsLocalNetworking` | Tests gegen Server im LAN/per IP ohne HTTPS; im Internet HTTPS verwenden |
+| Abgleich per `uid` + `updatedAt` (letzte Bearbeitung gewinnt), Löschungen als Grabsteine | einfach, offline-fähig, gleiche Logik in App und Viewer; Serverzeit `changed_at` als Abrufmarke, damit falsche Geräteuhren keine Änderungen verschlucken |
 | Synchronisierter Projektordner | `project.pbxproj` bleibt klein und konfliktarm, kein XcodeGen nötig |

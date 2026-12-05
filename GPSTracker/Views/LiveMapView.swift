@@ -8,6 +8,8 @@ struct LiveMapView: View {
     @Environment(LocationTracker.self) private var tracker
     @Environment(SettingsStore.self) private var settings
     @Query private var todayPoints: [TrackPoint]
+    @Query(filter: #Predicate<Vehicle> { $0.deletedAt == nil && $0.active }, sort: [SortDescriptor(\Vehicle.name)])
+    private var vehicles: [Vehicle]
     @State private var position: MapCameraPosition = .userLocation(followsHeading: false, fallback: .automatic)
     /// Karte folgt der Position des Trackers.
     @State private var follow = true
@@ -57,6 +59,7 @@ struct LiveMapView: View {
                     .background(.regularMaterial, in: .circle)
                     .shadow(radius: 2)
                 categoryButton
+                vehicleButton
                 MapCompass(scope: mapScope)
             }
             .padding(.top, 8)
@@ -117,6 +120,38 @@ struct LiveMapView: View {
         .accessibilityHint("Wechselt zu \(category.toggled.title)")
     }
 
+    private var currentVehicle: Vehicle? {
+        vehicles.first { $0.uid.uuidString == settings.currentVehicleUID }
+    }
+
+    /// Runder Knopf für das aktuelle Fahrzeug; gilt für alle Punkte ab jetzt und ist beim Tanken vorausgewählt.
+    private var vehicleButton: some View {
+        let current = currentVehicle
+        return Menu {
+            Picker("Aktuelles Fahrzeug", selection: Binding(
+                get: { current?.uid.uuidString },
+                set: { settings.currentVehicleUID = $0 })) {
+                ForEach(vehicles) { v in
+                    Label(v.plate.isEmpty ? v.name : "\(v.name) · \(v.plate)", systemImage: v.vehicleKind.systemImage)
+                        .tag(Optional(v.uid.uuidString))
+                }
+                Label("Kein Fahrzeug", systemImage: "figure.walk").tag(String?.none)
+            }
+            if vehicles.isEmpty {
+                Text("Fahrzeuge unter Einstellungen → Fahrzeuge anlegen")
+            }
+        } label: {
+            Image(systemName: current?.vehicleKind.systemImage ?? "car")
+                .font(.title3)
+                .foregroundStyle(current == nil ? Color.secondary : Color.white)
+                .frame(width: 46, height: 46)
+                .background(current == nil ? AnyShapeStyle(.regularMaterial) : AnyShapeStyle(Color.blue), in: .circle)
+                .shadow(radius: 2)
+        }
+        .sensoryFeedback(.selection, trigger: settings.currentVehicleUID)
+        .accessibilityLabel("Aktuelles Fahrzeug: \(current?.name ?? "keins")")
+    }
+
     /// Auswahl des Kartenausschnitts und Schalter „Folgen“.
     private var scaleBar: some View {
         @Bindable var settings = settings
@@ -165,9 +200,16 @@ struct LiveMapView: View {
 
     private var categoryLabel: some View {
         let category = settings.tripCategory
-        return Label("Strecke: \(category.title)", systemImage: category.systemImage)
-            .font(.caption)
-            .foregroundStyle(category == .business ? Color.orange : Color.green)
+        return HStack(spacing: 8) {
+            Label("Strecke: \(category.title)", systemImage: category.systemImage)
+                .foregroundStyle(category == .business ? Color.orange : Color.green)
+            if let v = currentVehicle {
+                Label(v.name, systemImage: v.vehicleKind.systemImage)
+                    .foregroundStyle(.blue)
+                    .lineLimit(1)
+            }
+        }
+        .font(.caption)
     }
 
     private var statusBar: some View {

@@ -22,6 +22,9 @@ Deutschland“), also keine echten Fahrten und keine eingerichteten Server.
 - **Privat/geschäftlich** (runder Button unter dem Positionsbutton): Haus = privat (grün), Koffer = geschäftlich
   (orange). Ein Tipp wechselt, die Wahl bleibt gespeichert und gilt für alle Punkte ab jetzt; die Statusleiste zeigt
   sie an. Im Verlauf steht die Art des Punkts am Slider.
+- **Aktuelles Fahrzeug** (runder Button darunter, seit 0.13.0): Menü mit den aktiven Fahrzeugen und „Kein Fahrzeug“;
+  blau = gewählt, grau = keins. Die Statusleiste zeigt den Namen, jeder neue Punkt trägt das Fahrzeug (`vehicleUid`),
+  beim Tanken ist es vorausgewählt.
 - Bei Simulation: lila Marker mit Fahrtrichtung und Banner „Simulation: <Route>“.
 
 ## Tab „Verlauf“
@@ -52,6 +55,19 @@ Deutschland“), also keine echten Fahrten und keine eingerichteten Server.
 - Übertragung: je aktivem Serverziel offene Punkte (rot bei Fehler) und letzte Übertragung.
 - Hinweis: Satellitenanzahl/Rohdaten stellt Apple nicht bereit.
 
+## Tab „Tanken“ (seit 0.12.0)
+
+- **Fahrzeugwahl** oben als Knöpfe (Symbol, Name, Kennzeichen); nur aktive Fahrzeuge. Vorausgewählt ist das aktuelle
+  Fahrzeug der Live-Karte, sonst das zuletzt benutzte.
+  Rechts oben geht es zur Fahrzeugverwaltung, links oben zeigt eine Wolke den Abgleich (Haken = abgeglichen,
+  orange = offen, rot = Fehler; Tippen gleicht sofort ab). Ohne eingeschalteten Abgleich fehlt die Wolke.
+- **Erfassung**: Datum und Uhrzeit (vorbelegt mit jetzt; bleibt es unverändert, gilt der Zeitpunkt des Speicherns),
+  Kilometerstand, Menge mit Einheit l/kWh (nach Treibstoff vorbelegt), Preis gesamt; daraus „Preis je Liter/kWh“.
+  „Weitere Angaben“: Vollgetankt (nur mit Menge), Waschen, Scheibenreiniger, Sonstiges + Beschreibung (seit 0.13.0).
+  Ein Beleg nur mit Nebenkosten (ohne Menge) ist erlaubt. „Speichern“ bestätigt kurz in Grün.
+- **Letzte Belege** des gewählten Fahrzeugs (mit Nebenkosten): Tippen bearbeitet (auch Fahrzeug ändern), Wischen löscht.
+- Ohne Fahrzeug erscheint ein Hinweis mit „Fahrzeuge verwalten“.
+
 ## Tab „Einstellungen“
 
 <img src="bilder/einstellungen.png" width="240" alt="Einstellungen: Tracker und Aufzeichnung"> <img src="bilder/simulation-serverziele.png" width="240" alt="Einstellungen: Simulation und Serverziele"> <img src="bilder/backup-export.png" width="240" alt="Einstellungen: Backup, Export und Import">
@@ -62,17 +78,21 @@ Deutschland“), also keine echten Fahrten und keine eingerichteten Server.
   plus gelegentliche Ausflüge nach Köln/Bonn (Auto oder Bahn).
 - **Aufzeichnung**: an/aus, Mindestabstand (1–500 m), max. Ungenauigkeit (5–500 m), Berechtigungsstatus,
   „Immer“ anfragen, Absprung in iOS-Einstellungen.
+- **Fahrzeuge & Tanken**: Fahrzeugliste (anlegen, bearbeiten, löschen – löscht auch die Tankvorgänge), Schalter
+  „Mit Tracking-Viewer abgleichen“; eingeschaltet zusätzlich Serverziel, „Jetzt abgleichen“, letzter Abgleich,
+  Anzahl noch nicht abgeglichener Einträge und ggf. die Fehlermeldung des Servers. Steht seit 0.13.0 vor den Serverzielen.
 - **Serverziele** (4 Stück): Zeile mit Name, Host, offenen Punkten bzw. „Fehler“ und Schalter **Aktiv**.
   Tippen öffnet die Details: Name, Aktiv, URL (Prüfung auf http/https), Benutzer, Passwort,
   Status (offen, letzte Übertragung, Fehler), „Jetzt an dieses Ziel übertragen“,
   „Rückstand verwerfen …“, „Alle Punkte erneut senden …“.
 - Im Release-Build sind alle Ziele leer. Nur Debug-Builds mit eigener `PrivateDefaults.json` belegen Ziel 4 vor; dort
   gibt es auch den Knopf „Viewer-Adresse eintragen“. Bei Tailscale-IPs erscheint eine Warnung.
-- **Übertragung**: Modus Live (Sammelintervall) / Zeitgesteuert (Uhrzeit, nächster Lauf) / Nur manuell –
+- **Übertragung an Viewer-Server**: Modus Live (Sammelintervall) / Zeitgesteuert (Uhrzeit, nächster Lauf) / Nur manuell –
   gilt für alle aktiven Ziele; „Jetzt an alle aktiven Ziele übertragen“, Summe offener Punkte.
 - **Verlauf**: Standard-Zeitraum.
-- **Backup**: Speicherziel wählen, Backup erstellen, letztes Backup, Wiederherstellen (optional mit Einstellungen).
-- **Einstellungen & Serverziele übertragen**: Schalter „Passwörter einschließen“, „Einstellungen exportieren …“
+- **Backup**: Speicherziel wählen, Backup erstellen (inkl. Fahrzeuge und Tankvorgänge), letztes Backup, Wiederherstellen
+  (optional mit Einstellungen).
+- **Daten Export & Import**: Schalter „Passwörter einschließen“, „Einstellungen exportieren …“
   (alle Einstellungen inkl. Ziele), „Serverziele exportieren …“ (nur Ziele) als JSON über den Dateien-Dialog;
   „Serverziele importieren …“ mit Auswahl je Ziel (übernehmen ja/nein, Platz 1–4, Hinweis auf das ersetzte Ziel,
   Sperre bei doppelter Platzbelegung). Lesbar: Einstellungs-/Ziele-Exporte, Backups, `.gpsziel`.

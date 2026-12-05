@@ -55,6 +55,8 @@ struct ProvisionalJSONUploader: TrackUploader {
         let simulated: Bool
         /// "private" oder "business"; `nil` = vor v0.10.0 aufgezeichnet.
         let tripCategory: String?
+        /// Aktuelles Fahrzeug (`uid` wie im Abgleich); der Viewer ordnet die Fahrt diesem Fahrzeug zu (ab 0.23.0).
+        let vehicleUid: String?
 
         init(_ r: TrackPointRecord) {
             id = r.id
@@ -73,6 +75,7 @@ struct ProvisionalJSONUploader: TrackUploader {
             source = r.source ?? TrackPoint.gpsSource
             simulated = source != TrackPoint.gpsSource
             tripCategory = r.tripCategory
+            vehicleUid = r.vehicleUID
         }
     }
 

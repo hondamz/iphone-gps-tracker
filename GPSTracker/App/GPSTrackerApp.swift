@@ -8,6 +8,7 @@ struct GPSTrackerApp: App {
     private let tracker: LocationTracker
     private let uploads: UploadService
     private let backup: BackupService
+    private let fuelSync: FuelSyncService
 
     @Environment(\.scenePhase) private var scenePhase
 
@@ -15,7 +16,7 @@ struct GPSTrackerApp: App {
         // Ordner vorab anlegen, sonst meldet CoreData beim allerersten Start einen Fehler.
         try? FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
         do {
-            container = try ModelContainer(for: TrackPoint.self)
+            container = try ModelContainer(for: TrackPoint.self, Vehicle.self, FuelEntry.self)
         } catch {
             fatalError("Datenbank konnte nicht geöffnet werden: \(error)")
         }
@@ -29,6 +30,7 @@ struct GPSTrackerApp: App {
         self.tracker = tracker
         self.uploads = uploads
         backup = BackupService(context: context, settings: settings)
+        fuelSync = FuelSyncService(context: context, settings: settings)
 
         // Aufzeichnung nach (Hintergrund-)Neustart der App fortsetzen.
         if settings.trackingEnabled { tracker.start() }
@@ -41,6 +43,7 @@ struct GPSTrackerApp: App {
                 .environment(tracker)
                 .environment(uploads)
                 .environment(backup)
+                .environment(fuelSync)
         }
         .modelContainer(container)
         .onChange(of: scenePhase) { _, phase in
@@ -48,6 +51,7 @@ struct GPSTrackerApp: App {
             tracker.refreshAuthorization()
             uploads.refreshPendingCount()
             Task { await uploads.uploadIfScheduledDue() }
+            Task { await fuelSync.sync() }
             uploads.scheduleBackgroundRefresh()
         }
         .backgroundTask(.appRefresh(UploadService.refreshTaskID)) { [uploads] in

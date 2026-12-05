@@ -25,6 +25,7 @@ persönlichen Daten hinein.
 |---|---|---|
 | GPS-Punkte: Zeit, Position, Höhe, Geschwindigkeit, Richtung, Genauigkeit, Herkunft (GPS oder Simulation), Streckenart (privat/geschäftlich), App-Version, Übertragungsstand | Karte, Verlauf, GPS-Daten, Übertragung | App-Datenbank |
 | Einstellungen: Tracker-Name (voreingestellt der von iOS gemeldete Gerätename), zufällig erzeugte Geräte-ID der Installation, Serverziele mit Adresse und Benutzername | Betrieb der App | App-Einstellungen |
+| Fahrzeuge (Name, Kennzeichen, Treibstoff) und Tankvorgänge (Datum, Menge, Preis, optional Kilometerstand) | Tanken-Reiter, optional Abgleich | App-Datenbank |
 | Passwörter der Serverziele | Anmeldung am jeweiligen Server | iOS-Schlüsselbund, nur auf diesem Gerät |
 
 Der Standort wird nur mit deiner Erlaubnis verwendet, bei erteilter Erlaubnis „Immer“ auch im Hintergrund, damit eine
@@ -38,7 +39,10 @@ Benutzername und Passwort zur Anmeldung. Für diese Server ist derjenige verantw
 oder die Person, deren Adresse du einträgst. Der Entwickler hat darauf keinen Zugriff. Trägst du eine `http`-Adresse ein,
 werden die Daten unverschlüsselt übertragen; verwende nach Möglichkeit `https`.
 
-**Backup, Export und E-Mail (optional).** Backups enthalten Einstellungen und alle GPS-Punkte und werden in dem von dir
+**Abgleich von Fahrzeugen und Tankvorgängen (optional, standardmäßig aus).** Schaltest du ihn ein, tauscht die App
+Fahrzeuge (Name, Kennzeichen, Treibstoff) und Tankvorgänge mit dem gewählten Serverziel aus – in beide Richtungen.
+
+**Backup, Export und E-Mail (optional).** Backups enthalten Einstellungen, alle GPS-Punkte, Fahrzeuge und Tankvorgänge und werden in dem von dir
 gewählten Ordner abgelegt, zum Beispiel in iCloud Drive oder auf einem eigenen Netzlaufwerk. Exporte von Einstellungen
 und Serverzielen kannst du speichern oder per E-Mail und Teilen-Funktion weitergeben; Passwörter sind nur enthalten, wenn
 du das beim Export ausdrücklich wählst. Solche Dateien sind nicht verschlüsselt.

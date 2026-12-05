@@ -1,6 +1,6 @@
 # Anforderungen
 
-Stand: 30.10.2026 (v0.10.0) · Quelle: Projektauftrag (04.10.2026), Erweiterungen Serverziele sowie Tracker-Name/Version/Simulation (04.10.2026)
+Stand: 05.12.2026 (v0.13.0) · Quelle: Projektauftrag (04.10.2026), Erweiterungen Serverziele sowie Tracker-Name/Version/Simulation (04.10.2026)
 
 Status: ✅ umgesetzt · 🟡 teilweise/vorläufig · ⬜ offen
 
@@ -81,13 +81,31 @@ Status: ✅ umgesetzt · 🟡 teilweise/vorläufig · ⬜ offen
 | E-01 | Account für den Server | ✅ | Benutzer + Passwort je Ziel (Passwort in der Keychain) |
 | E-02 | Zieladresse des Servers | ✅ | http(s)-URL je Ziel mit Prüfung |
 | E-03 | Backup der Einstellungen | ✅ | JSON-Backup (ohne Passwort) |
-| E-04 | Backup der historischen GPS-Daten | ✅ | im selben JSON-Backup |
+| E-04 | Backup der historischen GPS-Daten | ✅ | im selben JSON-Backup; seit 0.12.2 im Hintergrund mit Fortschrittsanzeige |
 | E-05 | Speicherziel im Dateisystem konfigurierbar | ✅ | Ordnerwahl über Dateien-App (iCloud, lokal, SMB, …), dauerhaft gemerkt |
-| E-06 | Wiederherstellung aus Backup | ✅ | Zusammenführung über Punkt-ID, Einstellungen optional |
+| E-06 | Wiederherstellung aus Backup | ✅ | Zusammenführung über Punkt-ID, Einstellungen optional; seit 0.12.1 im Hintergrund mit Fortschrittsanzeige |
 | E-07 | Sicherung (Export) der App-Einstellungen inkl. Serverziele | ✅ | „Einstellungen exportieren …“, Passwörter optional (v0.9.0) |
 | E-08 | Serverziele exportieren und importieren, beim Import Auswahl der Ziele | ✅ | Auswahl je Ziel + Zielplatz, Konfliktsperre (v0.9.0) |
 | E-09 | Einzelnes Serverziel per E-Mail versenden (Empfänger frei) | ✅ | Mail mit `.gpsziel`-Anhang, Fallback Teilen-Menü (v0.9.0) |
 | E-10 | Empfangenes Serverziel aus Datei importieren | ✅ | Öffnen mit „GPS Tracker“ oder über „Serverziele importieren“ (v0.9.0) |
+
+## Fahrzeuge & Tanken
+
+| ID | Anforderung | Status | Umsetzung |
+|---|---|---|---|
+| F-01 | Fahrzeuge unter den Einstellungen anlegen: Name, Kennzeichen, Treibstoff | ✅ | Einstellungen → Fahrzeuge & Tanken → Fahrzeuge; zusätzlich Art und aktiv/inaktiv (v0.12.0) |
+| F-02 | Fahrzeuge mit dem Tracking-Viewer abgleichen | ✅ | `POST /api/v1/sync`, gleiche `uid` auf beiden Seiten, neuere Bearbeitung gewinnt (v0.12.0) |
+| F-03 | Abgleich ein- und ausschaltbar, ohne Abgleich funktioniert alles lokal | ✅ | Schalter „Mit Tracking-Viewer abgleichen“, Standard aus (v0.12.0) |
+| F-04 | Eigener Punkt für Tankvorgänge mit Symbol in der Tab-Leiste | ✅ | Reiter „Tanken“ (`fuelpump.fill`) vor den Einstellungen (v0.12.0) |
+| F-05 | Oben Knöpfe zum schnellen Fahrzeugwechsel, zuletzt benutztes vorausgewählt | ✅ | Knopfleiste aktiver Fahrzeuge, `lastVehicleUID` (v0.12.0) |
+| F-06 | Datum (vorbelegt mit heute), Menge in Liter oder kWh, Preis | ✅ | Datum + Uhrzeit, ohne Änderung gilt der Speicherzeitpunkt; Einheit nach Treibstoff vorbelegt, umschaltbar (v0.12.0) |
+| F-07 | Optional Kilometerstand und „vollgetankt“ | ✅ | „Weitere Angaben“ (v0.12.0) |
+| F-08 | Tankvorgänge nach Wiederverbindung mit dem Server abgleichen (wenn eingeschaltet) | ✅ | `NWPathMonitor` stößt den Abgleich an, ebenso jede Änderung und das Öffnen der App (v0.12.0) |
+| F-09 | Tankvorgänge im Backup sichern und beim Restore zurückspielen | ✅ | Backup Format 3 mit `vehicles` und `fuelEntries` (v0.12.0) |
+| F-10 | Kilometerstand über der Literangabe abfragen | ✅ | eigenes Feld über „Menge“ (v0.13.0) |
+| F-11 | Unter „Weitere Angaben“ Waschen, Scheibenreiniger, Sonstiges – auch ohne Tanken speicherbar | ✅ | Felder je Beleg, Menge darf leer sein, Abgleich mit Viewer 0.23.0 (v0.13.0) |
+| F-12 | Aktuelles Fahrzeug auf der Live-Karte per Knopf einstellen | ✅ | Fahrzeug-Knopf unter Privat/Geschäftlich; je Punkt `vehicleUid`, Viewer ordnet Fahrten zu (v0.13.0) |
+| F-13 | Einstellungen: „Übertragung an Viewer-Server“, Fahrzeuge vor Serverzielen, „Daten Export & Import“ | ✅ | v0.13.0 |
 
 ## Projekt
 

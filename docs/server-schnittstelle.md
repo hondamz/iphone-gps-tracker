@@ -51,7 +51,8 @@ Weboberfläche des Test-Servers: `http://192.168.x.y:8085/`.
       "appVersion": "0.10.0",
       "source": "gps",
       "simulated": false,
-      "tripCategory": "business"
+      "tripCategory": "business",
+      "vehicleUid": "3f6c2a1e-…"
     }
   ]
 }
@@ -73,6 +74,7 @@ Weboberfläche des Test-Servers: `http://192.168.x.y:8085/`.
 | `points[].source` | `gps`, `simulation-germany`, `simulation-cgnAirport` | `points.origin` |
 | `points[].simulated` | `true` = durch Simulation erzeugt, `false` = echt gemessen (ab App 0.6.0) | `points.simulated`; im Viewer ab 0.6.0 gestrichelt dargestellt und über „Datenherkunft“ filterbar |
 | `points[].tripCategory` | `private` oder `business`; `null` = vor App 0.10.0 aufgezeichnet | `points.trip_category`; im Viewer ab 0.9.0 über „Streckenart“ filterbar |
+| `points[].vehicleUid` | `uid` des aktuellen Fahrzeugs (Live-Karte); fehlt/`null` = keins bzw. vor App 0.13.0 | `points.vehicle_uid`; Viewer ab 0.23.0 ordnet Fahrten danach zu (manuell > laut App > Tracker-Standard) |
 
 Werte < 0 bedeuten „ungültig/unbekannt“ (CoreLocation-Konvention). Zeiten in ISO 8601 (UTC).
 
@@ -103,6 +105,33 @@ Der Server prüft die Plausibilität (Sprünge, Genauigkeit > 100 m, Tempo > 500
 Punkte nur. Simulierte Punkte (`simulated: true`) sind davon ab Viewer 0.7.0 ausgenommen – Zeitraffer-Fahrten
 erscheinen dort also vollständig.
 
+## Abgleich Fahrzeuge & Tanken (seit App 0.12.0 / Viewer 0.22.0)
+
+`POST /api/v1/sync` – Adresse = Ingest-URL des gewählten Ziels mit `sync` statt `ingest`, Anmeldung per Basic Auth mit
+dem Übertragungs-Benutzer. Implementierung: `Services/FuelSyncService.swift`, Server-Spezifikation im Viewer
+`docs/schnittstelle.md`.
+
+```json
+{
+  "since": "2026-12-05T09:55:00.123456+00:00",
+  "vehicles": [{"uid": "…", "name": "BMW X3", "plate": "HH F 1636", "kind": "auto", "fuel": "Diesel",
+                "active": true, "note": null, "updated_at": "2026-12-05T09:52:05Z"}],
+  "fuel": [{"uid": "…", "vehicle_uid": "…", "ts": "2026-12-05T09:52:05Z", "amount": 41.2, "unit": "l",
+            "price_total": 72.10, "odometer_km": 48210, "full_tank": true, "note": null,
+            "wash_cost": 12.90, "washer_fluid_cost": null, "other_cost": null, "other_note": null,
+            "updated_at": "2026-12-05T09:52:05Z"}],
+  "deleted": [{"kind": "fuel", "uid": "…", "deleted_at": "2026-12-05T10:00:00Z"}]
+}
+```
+
+- `since` fehlt beim ersten Abgleich (bzw. nach Zielwechsel) → der Server liefert alles.
+- Antwort: `server_time` (nächstes `since`), `applied`, `rejected` (`kind`, `uid`, `reason`, z. B. unbekanntes Fahrzeug),
+  `vehicles`, `fuel`, `deleted` = Änderungen seit `since` (auch die eben gesendeten, damit die App den Serverstand kennt).
+- Nebenkosten (seit App 0.13.0 / Viewer 0.23.0): `wash_cost`, `washer_fluid_cost`, `other_cost` (€, optional),
+  `other_note` (max. 80 Zeichen). Ein Beleg nur mit Nebenkosten hat `amount` 0 und `full_tank` false.
+- Konflikte: neuere `updated_at` gewinnt; Löschungen gelten, wenn sie neuer als die letzte Bearbeitung sind.
+- Fehler: 401 bei falscher Anmeldung (App zeigt den `detail`-Text), 422 bei ungültigen Werten.
+
 ## Versionsverlauf
 
 | formatVersion | App | Server | Änderung |
@@ -113,3 +142,5 @@ erscheinen dort also vollständig.
 | 2 | 0.5.0 | 0.2.0 | zusätzlich `deviceName`, `deviceType` (Feldnamen des Servers) |
 | 2 | 0.6.0 | 0.5.0 | je Punkt `simulated` (boolean) |
 | 2 | 0.10.0 | 0.9.0 | je Punkt `tripCategory` |
+| – | 0.12.0 | 0.22.0 | neuer Endpunkt `POST /api/v1/sync` für Fahrzeuge und Tankvorgänge (Punkte-Format unverändert) |
+| 2 | 0.13.0 | 0.23.0 | je Punkt `vehicleUid`; Sync-Belege mit Nebenkosten (`wash_cost`, `washer_fluid_cost`, `other_cost`, `other_note`), `amount` 0 erlaubt |

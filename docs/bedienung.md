@@ -31,6 +31,11 @@ Auf der Live-Karte unter dem runden Positionsbutton: Ein Tipp wechselt zwischen 
 bleibt nach einem Neustart erhalten. Bereits aufgezeichnete Punkte ändern sich nicht. Die Art wird mit übertragen;
 im Viewer lässt sich unter *Streckenart* danach filtern.
 
+## 2d. Aktuelles Fahrzeug
+Darunter der runde **Fahrzeug-Knopf**: antippen und das Fahrzeug wählen, mit dem man gerade unterwegs ist (oder
+„Kein Fahrzeug“, z. B. zu Fuß). Blau = Fahrzeug gewählt; die Statuszeile unten zeigt den Namen. Alle neuen Punkte
+tragen dieses Fahrzeug, der Tracking-Viewer (ab 0.23.0) ordnet die Fahrten danach zu. Beim Tanken ist es vorausgewählt.
+
 ## 3. Aufzeichnen
 - Solange die Aufzeichnung läuft, wird bei Bewegung alle *Mindestabstand* Meter ein Punkt gespeichert.
 - Die App darf in den Hintergrund; die blaue Anzeige oben zeigt die aktive Ortung.
@@ -51,7 +56,7 @@ im Viewer lässt sich unter *Streckenart* danach filtern.
    - Ein neu aktiviertes Ziel bekommt zunächst den kompletten bisherigen Verlauf.
      Soll es nur neue Punkte erhalten: Details → **Rückstand verwerfen …**
    - **Alle Punkte erneut senden …** schickt den gesamten Verlauf noch einmal an dieses Ziel.
-3. **Übertragung → Modus** (gilt für alle aktiven Ziele):
+3. **Übertragung an Viewer-Server → Modus** (gilt für alle aktiven Ziele):
    - *Live*: sendet neue Punkte gesammelt alle *Sammelintervall* Sekunden.
    - *Zeitgesteuert*: einmal täglich ab der eingestellten Uhrzeit.
    - *Nur manuell*: nur über **Jetzt übertragen**.
@@ -91,15 +96,32 @@ diese blockiert iOS bei http („App Transport Security …“).
 4. Simulierte Punkte werden wie echte gespeichert und übertragen, tragen aber `source = simulation-…` –
    der Server kann sie so herausfiltern. Für echte Aufzeichnung Betriebsart wieder auf **Aus** stellen.
 
+## 5b. Fahrzeuge und Tanken
+1. **Einstellungen → Fahrzeuge & Tanken → Fahrzeuge → +**: Name (z. B. „Golf“), Kennzeichen, Treibstoff, Art.
+   Inaktive Fahrzeuge erscheinen beim Tanken nicht mehr.
+2. Reiter **Tanken**: oben das Fahrzeug antippen (vorausgewählt ist das aktuelle Fahrzeug der Live-Karte),
+   Kilometerstand, Menge und Preis eintragen, **Speichern**. Datum/Uhrzeit nur ändern, wenn man später nachträgt.
+   Mit Kilometerstand und „vollgetankt“ (unter „Weitere Angaben“) berechnet der Tracking-Viewer den Verbrauch.
+   Ebenfalls unter „Weitere Angaben“: **Waschen, Scheibenreiniger, Sonstiges** (mit Beschreibung, z. B. „Öl“).
+   Wer nur gewaschen hat, lässt die Menge leer und speichert trotzdem.
+3. **Abgleich mit dem Tracking-Viewer** (optional): Einstellungen → Fahrzeuge & Tanken → „Mit Tracking-Viewer
+   abgleichen“ einschalten und das **Serverziel** wählen, dessen Adresse und Anmeldung genutzt werden (Viewer ab 0.22.0;
+   der Übertragungs-Benutzer aus den Viewer-Einstellungen genügt). Fahrzeuge aus dem Viewer erscheinen dann auch in der
+   App und umgekehrt. Ohne Netz wird gesammelt und automatisch nachgeholt. Ausgeschaltet bleibt alles auf dem iPhone.
+
 ## 6. Backup & Wiederherstellung
 1. **Einstellungen → Backup → Speicherziel** – einen Ordner in der Dateien-App wählen
    (iCloud Drive, „Auf meinem iPhone“, verbundener SMB-Server wie die Synology).
-2. **Backup jetzt erstellen** schreibt `GPSTracker-Backup-<Datum>-<Zeit>.json` (Einstellungen inkl. der drei Ziele, ohne Passwörter, + alle Punkte).
+2. **Backup jetzt erstellen** schreibt `GPSTracker-Backup-<Datum>-<Zeit>.json` (Einstellungen inkl. der Ziele, ohne Passwörter,
+   alle Punkte, Fahrzeuge und Tankvorgänge). Bei großen Datenmengen zeigt ein Hinweisfenster den Fortschritt.
 3. **Backup wiederherstellen …** liest eine solche Datei ein. Vorhandene Punkte werden nicht doppelt angelegt.
+   Während der Wiederherstellung zeigt ein Hinweisfenster den Fortschritt (Punkte x von y) – die App bitte geöffnet
+   lassen; danach steht unter dem Knopf, wie viele Punkte neu übernommen wurden und wie lange es gedauert hat.
    Mit dem Schalter darüber werden auch die Einstellungen übernommen (Passwort danach neu eingeben).
+   Fahrzeuge und Tankvorgänge werden zusammengeführt; versehentlich gelöschte kommen zurück.
 
 ## 6a. Einstellungen und Serverziele übertragen
-- **Sichern:** Einstellungen → *Einstellungen & Serverziele übertragen* → **Einstellungen exportieren …**
+- **Sichern:** Einstellungen → *Daten Export & Import* → **Einstellungen exportieren …**
   (alles inkl. Ziele) oder **Serverziele exportieren …** (nur Ziele) und Speicherort wählen.
   Passwörter sind nur enthalten, wenn **Passwörter einschließen** an ist – sie stehen dann im Klartext in der Datei.
 - **Ein Ziel per E-Mail weitergeben:** Serverziel antippen → *Weitergeben* → **Per E-Mail senden …**, Empfänger

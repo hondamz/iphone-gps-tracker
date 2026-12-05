@@ -5,7 +5,7 @@ import SwiftData
 /// Ein gespeicherter GPS-Messpunkt. Werte < 0 bei Genauigkeit/Geschwindigkeit/Kurs bedeuten
 /// „ungültig“ (CoreLocation-Konvention) und werden unverändert übernommen.
 @Model
-final class TrackPoint {
+nonisolated final class TrackPoint {
     #Index<TrackPoint>([\.timestamp])
 
     @Attribute(.unique) var id: UUID
@@ -32,11 +32,13 @@ final class TrackPoint {
     var source: String = TrackPoint.gpsSource
     /// Art der Strecke: "private" oder "business" (`nil` = vor v0.10.0 aufgezeichnet).
     var tripCategory: String?
+    /// Aktuelles Fahrzeug bei der Aufzeichnung (`uid` als Text, `nil` = keins bzw. vor v0.13.0).
+    var vehicleUID: String?
 
     static let gpsSource = "gps"
 
     init(location: CLLocation, source: String = TrackPoint.gpsSource, tripCategory: TripCategory? = nil,
-         appVersion: String = AppInfo.version) {
+         vehicleUID: String? = nil, appVersion: String = AppInfo.version) {
         id = UUID()
         timestamp = location.timestamp
         latitude = location.coordinate.latitude
@@ -52,6 +54,7 @@ final class TrackPoint {
         self.appVersion = appVersion
         self.source = source
         self.tripCategory = tripCategory?.rawValue
+        self.vehicleUID = vehicleUID
     }
 
     init(record: TrackPointRecord) {
@@ -74,6 +77,7 @@ final class TrackPoint {
         appVersion = record.appVersion
         source = record.source ?? TrackPoint.gpsSource
         tripCategory = record.tripCategory
+        vehicleUID = record.vehicleUID
     }
 
     var isSimulated: Bool { source != TrackPoint.gpsSource }
@@ -136,6 +140,7 @@ nonisolated struct TrackPointRecord: Codable, Sendable, Hashable {
     var appVersion: String?
     var source: String?
     var tripCategory: String?
+    var vehicleUID: String? = nil
 }
 
 nonisolated extension TrackPointRecord {
@@ -165,12 +170,13 @@ nonisolated extension TrackPointRecord {
         appVersion = try c.decodeIfPresent(String.self, forKey: .appVersion)
         source = try c.decodeIfPresent(String.self, forKey: .source)
         tripCategory = try c.decodeIfPresent(String.self, forKey: .tripCategory)
+        vehicleUID = try c.decodeIfPresent(String.self, forKey: .vehicleUID)
     }
 }
 
 extension TrackPointRecord {
 
-    init(_ point: TrackPoint) {
+    nonisolated init(_ point: TrackPoint) {
         self.init(
             id: point.id,
             timestamp: point.timestamp,
@@ -190,7 +196,8 @@ extension TrackPointRecord {
             uploadedAt4: point.uploadedAt4,
             appVersion: point.appVersion,
             source: point.source,
-            tripCategory: point.tripCategory
+            tripCategory: point.tripCategory,
+            vehicleUID: point.vehicleUID
         )
     }
 }

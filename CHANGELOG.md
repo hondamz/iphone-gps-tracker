@@ -4,6 +4,95 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## [Unreleased]
 
+## [0.13.1] – 2026-12-05 · Build 23
+
+### Geändert
+- `Config/Info.plist`: `ITSAppUsesNonExemptEncryption = NO`. Die App nutzt nur die Verschlüsselung von iOS (HTTPS über
+  URLSession, Schlüsselbund) und keine eigene; App Store Connect fragt die Exportverschlüsselung damit nicht mehr bei
+  jedem Upload ab. Funktional keine Änderung.
+
+### Doku
+- README: TestFlight-Stand (0.13.0 / Build 22 seit 05.12.2026) und Upload ohne Organizer per `xcodebuild`.
+
+## [0.13.0] – 2026-12-05 · Build 22
+
+### Neu
+- **Aktuelles Fahrzeug auf der Live-Karte**: runder Knopf unter dem Privat/Geschäftlich-Umschalter (blau = Fahrzeug
+  gewählt, grau = keins). Das Menü listet die aktiven Fahrzeuge und „Kein Fahrzeug“; die Statuszeile zeigt den Namen.
+  Jeder neue Punkt trägt das Fahrzeug (`vehicleUID`) und überträgt es als `vehicleUid` – der Tracking-Viewer
+  (ab 0.23.0) ordnet die Fahrten danach zu (manuelle Zuordnung im Viewer geht weiterhin vor). Beim Tanken ist das
+  aktuelle Fahrzeug vorausgewählt. Löschen oder Inaktivsetzen des Fahrzeugs setzt die Wahl zurück.
+- **Nebenkosten je Beleg**: unter „Weitere Angaben“ Waschen, Scheibenreiniger und Sonstiges (mit kurzer Beschreibung).
+  Solche Belege lassen sich auch **ohne Tanken** speichern (Menge leer) – „Vollgetankt“ ist dann gesperrt.
+  Die Liste heißt „Letzte Belege“ und zeigt die Nebenkosten mit. Abgleich mit dem Viewer über neue Felder
+  `wash_cost`, `washer_fluid_cost`, `other_cost`, `other_note` (Viewer ab 0.23.0).
+
+### Geändert
+- Tanken: **Kilometerstand** steht jetzt über der Menge statt unter „Weitere Angaben“; der Knopf heißt „Speichern“.
+- Einstellungen: „Übertragung“ heißt **„Übertragung an Viewer-Server“**, „Fahrzeuge & Tanken“ steht **vor** den
+  Serverzielen, „Einstellungen & Serverziele übertragen“ heißt **„Daten Export & Import“**.
+
+### Kompatibilität
+- Ältere Viewer ignorieren `vehicleUid` und die Nebenkosten-Felder; Belege ohne Menge lehnen sie ab (bleiben offen und
+  werden nach dem Update nachgesendet). Antworten eines alten Viewers (ohne Nebenkosten-Felder) überschreiben die
+  lokal erfassten Nebenkosten nicht.
+
+### Getestet
+- Simulator (iPhone 17 Pro): Migration mit 28 290 Punkten ohne Verlust; Fahrzeugknopf und Statuszeile; Tanken mit
+  vorausgewähltem Fahrzeug, Beleg „Waschen 12,90 €“ ohne Menge gespeichert (danach wieder gelöscht); Reihenfolge und
+  Überschriften der Einstellungen.
+
+## [0.12.2] – 2026-12-05 · Build 21
+
+### Verbessert
+- **Backup erstellen läuft im Hintergrund**: Die Punkte liest ein eigener Hintergrund-Kontext (`PointExporter`) in
+  Blöcken zu 5000, JSON-Kodieren und Schreiben der Datei laufen außerhalb des Hauptthreads. Währenddessen erscheint
+  dasselbe Hinweisfenster wie bei der Wiederherstellung („Backup wird erstellt“, Punkte x von y). Die Meldung danach
+  nennt auch die Dauer.
+
+### Getestet
+- Simulator (iPhone 17 Pro), 28 290 Punkte: Backup in 0,7 s; Inhalt identisch mit dem zuvor (synchron) erstellten
+  Backup (gleiche Punkte, gleiche Reihenfolge, gleiche Dateigröße).
+
+## [0.12.1] – 2026-12-05 · Build 20
+
+### Verbessert
+- **Wiederherstellung großer Backups deutlich schneller** und ohne eingefrorene Oberfläche: Die Datei wird im
+  Hintergrund gelesen, die Punkte schreibt ein eigener Hintergrund-Kontext (`PointImporter`) in Blöcken zu 5000.
+  Punkte, deren ID schon vorhanden ist, werden übersprungen statt einzeln überschrieben.
+- **Fortschrittsanzeige während der Wiederherstellung**: Hinweisfenster „Backup wird wiederhergestellt“ mit Phase
+  (Datei lesen, Punkte x von y, Fahrzeuge/Tanken) und „Bitte die App geöffnet lassen“. Das Ergebnis nennt neu
+  übernommene und schon vorhandene Punkte sowie die Dauer.
+
+### Getestet
+- Simulator (iPhone 17 Pro), Backup mit 28 290 Punkten (16,6 MB): in leeren Bestand 2,1 s (vorher rund 60 s ohne
+  Anzeige), erneutes Einspielen bei vorhandenen Punkten 0,8 s.
+
+## [0.12.0] – 2026-12-05 · Build 19
+
+### Neu
+- **Fahrzeuge** unter Einstellungen → Fahrzeuge & Tanken: Name, Kennzeichen, Treibstoff (Super E5/E10/Plus,
+  Diesel, Strom, Autogas, Erdgas), Art (Auto/Motorrad/Sonstiges), aktiv/inaktiv.
+- **Neuer Reiter „Tanken“** (Zapfsäulen-Symbol in der Tab-Leiste): Fahrzeug per Knopf oben wählen (zuletzt benutztes ist
+  vorausgewählt), Datum (vorbelegt mit jetzt), Menge in Liter oder kWh, Preis gesamt; Preis je Liter/kWh wird angezeigt.
+  Optional unter „Weitere Angaben“: Kilometerstand und „vollgetankt“. Letzte Tankvorgänge mit Bearbeiten und Löschen.
+- **Abgleich mit dem Tracking-Viewer** (abschaltbar, Standard aus): Fahrzeuge und Tankvorgänge über
+  `POST /api/v1/sync` (Viewer ab 0.22.0) mit Adresse und Anmeldung eines wählbaren Serverziels. Abgleich nach jeder
+  Änderung, beim Öffnen der App und sobald wieder Netz da ist; bei Konflikten gewinnt die zuletzt bearbeitete Fassung,
+  Löschungen werden in beide Richtungen übertragen. Ohne Abgleich funktioniert alles nur lokal.
+- **Backup Format 3** enthält Fahrzeuge und Tankvorgänge; die Wiederherstellung führt sie über ihre ID zusammen
+  (neuere Fassung gewinnt, lokal gelöschte werden zurückgeholt).
+
+### Geändert
+- `Config/Info.plist` und `project.pbxproj` in der von Xcode umsortierten Form übernommen (inhaltlich unverändert).
+
+### Getestet
+- Simulator (iPhone 17 Pro) gegen den Viewer 0.22.1 mit vorübergehendem Übertragungs-Benutzer (danach gelöscht):
+  Fahrzeuge kommen vom Server, Tankvorgang App → Server, Web → App inkl. Kilometerstand, Löschen in beide Richtungen,
+  falsches Passwort zeigt „HTTP 401: Benutzer oder Passwort falsch“. Lokalbetrieb ohne Abgleich, Backup und
+  Wiederherstellung eines gelöschten Tankvorgangs.
+
+
 ## [0.11.2] – 2026-10-31 · Build 18
 
 ### Neu

@@ -8,6 +8,8 @@ struct SettingsView: View {
     @Environment(LocationTracker.self) private var tracker
     @Environment(UploadService.self) private var uploads
     @Environment(BackupService.self) private var backup
+    @Environment(FuelSyncService.self) private var fuelSync
+    @Query(filter: Vehicle.visible) private var vehicles: [Vehicle]
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
 
@@ -34,6 +36,7 @@ struct SettingsView: View {
                 trackerSection(settings)
                 recordingSection(settings)
                 simulationSection(settings)
+                fuelSection(settings)
                 serverSection
                 uploadSection(settings)
                 Section("Verlauf") {
@@ -63,9 +66,12 @@ struct SettingsView: View {
                 switch importTarget {
                 case .folder: backup.setFolder(url)
                 case .restore:
-                    backup.restore(from: url, includeSettings: restoreSettings)
-                    tracker.reloadLastStored()
-                    uploads.refreshPendingCount()
+                    let includeSettings = restoreSettings
+                    Task {
+                        await backup.restore(from: url, includeSettings: includeSettings)
+                        tracker.reloadLastStored()
+                        uploads.refreshPendingCount()
+                    }
                 case .serverTargets:
                     do {
                         let targets = try SettingsTransfer.readTargets(from: url)
@@ -208,9 +214,60 @@ struct SettingsView: View {
                 Text(error).foregroundStyle(.red).font(.callout)
             }
         } header: {
-            Text("Übertragung")
+            Text("Übertragung an Viewer-Server")
         } footer: {
             Text(settings.uploadMode.explanation)
+        }
+    }
+
+    /// Fahrzeuge und Abgleich der Tankvorgänge mit dem Tracking-Viewer.
+    private func fuelSection(_ settings: SettingsStore) -> some View {
+        @Bindable var settings = settings
+        let candidates = settings.targets.filter(\.hasValidURL)
+        return Section {
+            NavigationLink { VehicleListView() } label: {
+                LabeledContent("Fahrzeuge", value: "\(vehicles.count)")
+            }
+            Toggle("Mit Tracking-Viewer abgleichen", isOn: $settings.fuelSyncEnabled)
+                .onChange(of: settings.fuelSyncEnabled) { _, on in
+                    if on { Task { await fuelSync.sync() } }
+                }
+            if settings.fuelSyncEnabled {
+                Picker("Serverziel", selection: $settings.fuelSyncTarget) {
+                    ForEach(settings.targets) { t in
+                        Text(t.hasValidURL ? t.name : "\(t.name) (ohne Adresse)").tag(t.id)
+                    }
+                }
+                .onChange(of: settings.fuelSyncTarget) {
+                    fuelSync.resetCursor()          // neues Ziel: alles neu abgleichen
+                    Task { await fuelSync.sync() }
+                }
+                if candidates.isEmpty {
+                    Text("Kein Serverziel mit Adresse eingetragen.").foregroundStyle(.red).font(.callout)
+                }
+                Button {
+                    Task { await fuelSync.sync() }
+                } label: {
+                    HStack {
+                        Text("Jetzt abgleichen")
+                        Spacer()
+                        if fuelSync.isSyncing { ProgressView() }
+                    }
+                }
+                .disabled(fuelSync.isSyncing || fuelSync.target == nil)
+                LabeledContent("Letzter Abgleich",
+                               value: settings.lastFuelSyncAt?.formatted(date: .abbreviated, time: .shortened) ?? "–")
+                LabeledContent("Noch nicht abgeglichen", value: "\(fuelSync.pendingCount)")
+                if let error = fuelSync.lastError {
+                    Text(error).foregroundStyle(.red).font(.callout)
+                }
+            }
+        } header: {
+            Text("Fahrzeuge & Tanken")
+        } footer: {
+            Text(settings.fuelSyncEnabled
+                 ? "Fahrzeuge und Tankvorgänge werden mit dem Positions-Tracking-Viewer des gewählten Ziels abgeglichen (gleiche Adresse und Anmeldung wie bei der Übertragung) – nach jeder Änderung, beim Öffnen der App und sobald wieder Netz da ist. Bei Konflikten gewinnt die zuletzt bearbeitete Fassung."
+                 : "Ohne Abgleich bleiben Fahrzeuge und Tankvorgänge nur auf diesem iPhone (und im Backup). Ein Server ist dafür nicht nötig.")
         }
     }
 
@@ -236,13 +293,9 @@ struct SettingsView: View {
                 LabeledContent("Speicherziel", value: settings.backupFolderName ?? "nicht gewählt")
             }
             Button {
-                backup.createBackup()
+                Task { await backup.createBackup() }
             } label: {
-                HStack {
-                    Text("Backup jetzt erstellen")
-                    Spacer()
-                    if backup.isWorking { ProgressView() }
-                }
+                Text("Backup jetzt erstellen")
             }
             .disabled(settings.backupFolderBookmark == nil || backup.isWorking)
             LabeledContent("Letztes Backup",
@@ -252,6 +305,7 @@ struct SettingsView: View {
                 importTarget = .restore
                 showImporter = true
             }
+            .disabled(backup.isWorking)
             if let message = backup.lastMessage {
                 Text(message).font(.callout).foregroundStyle(.secondary)
             }
@@ -261,7 +315,7 @@ struct SettingsView: View {
         } header: {
             Text("Backup")
         } footer: {
-            Text("Gesichert werden Einstellungen (ohne Passwort) und alle GPS-Punkte als JSON-Datei. Als Ziel eignet sich jeder Ordner der Dateien-App, z. B. iCloud Drive, „Auf meinem iPhone“ oder ein verbundener Server.")
+            Text("Gesichert werden Einstellungen (ohne Passwort), alle GPS-Punkte, Fahrzeuge und Tankvorgänge als JSON-Datei. Als Ziel eignet sich jeder Ordner der Dateien-App, z. B. iCloud Drive, „Auf meinem iPhone“ oder ein verbundener Server.")
         }
     }
 
@@ -281,7 +335,7 @@ struct SettingsView: View {
                 Text(error).font(.callout).foregroundStyle(.red)
             }
         } header: {
-            Text("Einstellungen & Serverziele übertragen")
+            Text("Daten Export & Import")
         } footer: {
             if exportPasswords {
                 Text("Achtung: Die Passwörter stehen im Klartext in der Datei. Nur an einem sicheren Ort speichern.")
