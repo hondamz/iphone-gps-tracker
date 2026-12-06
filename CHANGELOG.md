@@ -4,6 +4,25 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## [Unreleased]
 
+## [0.14.2] – 2026-12-06 · Build 26
+
+### Doku
+- **README als Startseite im Flyer-Stil:** Titelbild, kurze Beschreibung von iPhone-App, Apple-Watch-App und dem
+  optionalen Tracking-Viewer, Funktionsübersicht, Screenshots von iPhone und Uhr, „So bekommst du die App“. Der
+  technische Teil steht darunter unter „Für Entwickler“.
+- **Neu: `docs/installation.md`**: Installation über TestFlight auf iPhone und Apple Watch, erster Start, Hilfe bei
+  Problemen.
+- **Zwei Titelbilder** (je 3072 × 1280): `docs/bilder/titelbild.jpg` (Roadster) auf der Startseite,
+  `titelbild-motorrad.jpg` (Reiseenduro, Fahrer mit Jet-Helm) in der Installationsanleitung. Weinbergstraße bei
+  Sonnenuntergang, die Uhr am winkenden Arm, die leuchtende Spur führt vom iPhone zum Server-Symbol am Haus. Erzeugt lokal mit FLUX.2 dev (Draw Things) in 1536 × 640, Hersteller-Embleme und Schriftzüge wegretuschiert, auf doppelte Größe hochgerechnet.
+- Screenshots der Watch-App: `docs/bilder/watch-start.png`, `watch-schalter.png`, `watch-fahrzeug.png`.
+- **Datenschutzerklärung**: neuer Abschnitt „Apple Watch“ (Austausch nur direkt zwischen iPhone und gekoppelter Uhr,
+  nur bei geöffneter Uhr-App), Stand 06.12.2026.
+- README: TestFlight-Stand 0.14.1 (25).
+
+### Getestet
+- Fahrzeugauswahl auf der Uhr im Simulator: Wahl „Roadster“ erscheint sofort in der Statuszeile des iPhones.
+
 ## [0.14.1] – 2026-12-06 · Build 25
 
 ### Geändert

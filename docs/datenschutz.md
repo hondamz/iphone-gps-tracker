@@ -1,6 +1,6 @@
 # Datenschutzerklärung – GPS Tracker
 
-Stand: 31.10.2026
+Stand: 06.12.2026
 
 *English summary at the end of this page.*
 
@@ -54,6 +54,14 @@ denen sich der angezeigte Kartenausschnitt ergibt. Es gilt die
 **iOS-Sicherungen.** Je nach deinen iOS-Einstellungen können App-Daten in iCloud- oder Computer-Sicherungen des iPhones
 enthalten sein. Das steuert iOS, nicht die App.
 
+## Apple Watch
+
+Die Watch-App zeichnet selbst nichts auf. Solange sie auf der Uhr geöffnet ist, schickt das iPhone ihr den Zustand der
+Aufzeichnung (Kilometer der Fahrt und des Tages, Start/Stopp, privat/geschäftlich, aktuelles Fahrzeug und die Namen
+und Kennzeichen der aktiven Fahrzeuge); die Uhr schickt deine Auswahl zurück. Das läuft direkt zwischen deinem iPhone
+und deiner gekoppelten Uhr über Apples WatchConnectivity – nicht über den Entwickler und nicht über einen Server. Die Uhr
+merkt sich nur den zuletzt angezeigten Stand.
+
 ## TestFlight
 
 Beim Test über TestFlight verarbeitet Apple Daten nach eigenen Bedingungen. Dem Entwickler stellt Apple dabei Angaben wie
@@ -88,7 +96,7 @@ du direkt selbst. Für übertragene Daten wende dich an den Betreiber des jeweil
 GPS Tracker records your location and stores it on your iPhone. The developer runs no server for the app and receives no
 location or device data through it. The app contains no advertising, tracking, analytics or third-party SDKs. Data leaves
 the device only when you set it up or trigger it: uploads to a server you enter yourself (track points, device ID, tracker
-name, device type, app version and that server's login), backups, exports and e-mail. Maps are provided by Apple (MapKit).
+name, device type, app version and that server's login), backups, exports and e-mail. Maps are provided by Apple (MapKit). The Apple Watch app only exchanges the recording status (distance, start/stop, trip type, vehicles) directly with your paired iPhone while it is open.
 During TestFlight testing Apple provides the developer with tester details, usage data, crash reports and feedback, used
 only to run the test and fix bugs. You can delete all track data in the app's settings. Questions:
 [GitHub Issues](https://github.com/hondamz/iphone-gps-tracker/issues).

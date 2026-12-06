@@ -1,13 +1,78 @@
-# iPhone GPS-Tracker
+# GPS Tracker für iPhone & Apple Watch
 
-iOS-App, die die Position über die offiziellen Apple-APIs (CoreLocation) bei Bewegung protokolliert,
-live und historisch auf einer Karte darstellt, lokal speichert und an bis zu vier Serverziele überträgt
-(live, zeitgesteuert oder manuell; jedes Ziel einzeln an-/abschaltbar). Für Tests gibt es zwei
-Simulations-Betriebsarten (Mainz/Paderborn/Deutschland und Flughafen Köln/Bonn).
+<p align="center">
+  <img src="docs/bilder/titelbild.jpg" width="100%" alt="Cabrio auf einer Weinbergstraße bei Sonnenuntergang, der Fahrer winkt mit der Apple Watch am Handgelenk – die leuchtende Spur führt vom iPhone zum Server am Haus">
+</p>
+
+<p align="center"><b>Einfach losfahren. Jeder Kilometer ist dabei.</b><br>
+Dein Fahrtenbuch in der Hosentasche – und am Handgelenk.</p>
+
+---
+
+## Was die App macht
+
+**Auf dem iPhone** zeichnet „GPS Tracker“ deine Wege auf – mit dem Auto, dem Motorrad, dem Rad oder zu Fuß.
+Die Strecke erscheint live auf der Karte, und später kannst du jede Fahrt im Verlauf noch einmal abspielen.
+Gespeichert wird nur, wenn du dich bewegst. Das spart Akku und Speicher.
+
+**Auf der Apple Watch** hast du die wichtigsten Knöpfe am Handgelenk. Aufzeichnung starten oder stoppen, Fahrt auf
+privat oder geschäftlich stellen, das Fahrzeug wechseln und die gefahrenen Kilometer ablesen, ohne das iPhone aus der
+Tasche zu holen. Die Uhr bekommt nur Daten, solange du draufschaust. Das schont ihren Akku.
+
+**Optional, für zuhause:** Wer mag, schickt seine Fahrten automatisch an einen **eigenen Tracking-Viewer**. Das ist
+ein kleiner Server, z. B. auf dem NAS. Dort gibt es große Karten, Berichte nach Woche, Monat und Jahr, die
+Trennung privat/geschäftlich, Tankbuch und Verbrauch. Ohne Server funktioniert alles genauso, dann bleibt eben alles
+auf dem iPhone.
+
+### Das steckt drin
 
 | | |
 |---|---|
-| **Status** | v0.14.1 (Build 25) – Apple-Watch-App (Kilometer, Start/Stopp, Privat/Geschäftlich, Fahrzeug), Daten nur bei geöffneter Uhr-App; seit 0.13.1 Exportverschlüsselung in der Info.plist erklärt; seit 0.13.0 aktuelles Fahrzeug auf der Live-Karte (geht mit jedem Punkt an den Viewer), Nebenkosten je Beleg (Waschen, Scheibenreiniger, Sonstiges – auch ohne Tanken); seit 0.12.1 Backup im Hintergrund; seit 0.12.0 Fahrzeuge, Reiter „Tanken“, Abgleich mit dem Tracking-Viewer; in TestFlight: 0.13.0 (22), seit 05.12.2026 |
+| 🗺️ **Live-Karte** | aktuelle Position, heutiger Weg, Genauigkeit, gefahrene Kilometer der Fahrt |
+| ⏪ **Verlauf** | jeden Zeitraum ansehen und mit dem Zeit-Slider abspielen |
+| ⌚ **Apple Watch** | Kilometer, Start/Stopp, privat/geschäftlich, Fahrzeugwahl |
+| 💼 **Privat & geschäftlich** | ein Tipp, und alle folgenden Kilometer sind richtig zugeordnet |
+| 🚗 **Fahrzeuge & Tanken** | mehrere Fahrzeuge, Tankbelege mit Preis und Kilometerstand, Nebenkosten wie Waschen |
+| 📡 **Übertragung (optional)** | an bis zu vier eigene Server, live, einmal täglich oder auf Knopfdruck |
+| 💾 **Backup** | alle Daten als Datei sichern und wiederherstellen, auch auf ein neues iPhone |
+| 🔒 **Privat by Design** | kein Konto, keine Werbung, kein Tracking durch Dritte, deine Daten gehören dir |
+
+<p align="center">
+  <img src="docs/bilder/live.png" width="190" alt="iPhone: Live-Karte">
+  <img src="docs/bilder/verlauf.png" width="190" alt="iPhone: Verlauf mit Zeit-Slider">
+  <img src="docs/bilder/gps-daten.png" width="190" alt="iPhone: GPS-Daten">
+</p>
+<p align="center">
+  <img src="docs/bilder/watch-start.png" width="170" alt="Apple Watch: Kilometer und Start/Stopp">
+  <img src="docs/bilder/watch-schalter.png" width="170" alt="Apple Watch: Privat/Geschäftlich und Fahrzeug">
+  <img src="docs/bilder/watch-fahrzeug.png" width="170" alt="Apple Watch: Fahrzeugauswahl">
+</p>
+
+## 🚀 So bekommst du die App
+
+Die App ist als Testversion über Apples **TestFlight** erhältlich. Drei Schritte:
+
+1. **TestFlight** aus dem App Store laden.
+2. Den **Einladungslink** auf dem iPhone öffnen und „GPS Tracker“ installieren.
+3. Die **Watch-App** kommt automatisch mit, sonst in der Watch-App des iPhones unter „Verfügbare Apps“ installieren.
+
+👉 **[Ausführliche Installationsanleitung mit Bildern](docs/installation.md)** ·
+[Bedienung](docs/bedienung.md) · [Datenschutz](docs/datenschutz.md)
+
+Voraussetzungen: iPhone mit iOS 18 oder neuer, optional Apple Watch mit watchOS 11 oder neuer.
+
+---
+
+## Für Entwickler
+
+iOS-App, die die Position über die offiziellen Apple-APIs (CoreLocation) bei Bewegung protokolliert,
+live und historisch auf einer Karte darstellt, lokal speichert und an bis zu vier Serverziele überträgt
+(live, zeitgesteuert oder manuell; jedes Ziel einzeln an-/abschaltbar), dazu eine Apple-Watch-App als
+Fernbedienung. Für Tests gibt es zwei Simulations-Betriebsarten (Mainz/Paderborn/Deutschland und Flughafen Köln/Bonn).
+
+| | |
+|---|---|
+| **Status** | v0.14.2 (Build 26) – Startseite im Flyer-Stil, Installationsanleitung; seit 0.14.1 Apple-Watch-App (Kilometer, Start/Stopp, Privat/Geschäftlich, Fahrzeug), Daten nur bei geöffneter Uhr-App; seit 0.13.1 Exportverschlüsselung in der Info.plist erklärt; seit 0.13.0 aktuelles Fahrzeug auf der Live-Karte (geht mit jedem Punkt an den Viewer), Nebenkosten je Beleg (Waschen, Scheibenreiniger, Sonstiges – auch ohne Tanken); seit 0.12.1 Backup im Hintergrund; seit 0.12.0 Fahrzeuge, Reiter „Tanken“, Abgleich mit dem Tracking-Viewer; in TestFlight: 0.14.1 (25), seit 06.12.2026 |
 | **Plattform** | iPhone, iOS 18+ · Apple Watch, watchOS 11+ (Fernbedienung) · Swift 6 · SwiftUI · SwiftData · MapKit |
 | **Repository** | `<privates Git-Repo>` (privater Git-Server, privat) |
 | **Lokaler Ordner** | `iphone-gps-tracker` (Git-Arbeitskopie, Synology Drive) |
@@ -16,6 +81,7 @@ Simulations-Betriebsarten (Mainz/Paderborn/Deutschland und Flughafen Köln/Bonn)
 
 | Dokument | Inhalt |
 |---|---|
+| [docs/installation.md](docs/installation.md) | Installation über TestFlight auf iPhone und Apple Watch (für Tester) |
 | [docs/anforderungen.md](docs/anforderungen.md) | Anforderungen mit IDs und Umsetzungsstand |
 | [docs/architektur.md](docs/architektur.md) | Komponenten, Datenmodell, Abläufe, Entscheidungen |
 | [docs/funktionen.md](docs/funktionen.md) | Funktionsbeschreibung je Bildschirm/Dienst, mit Screenshots |
@@ -84,6 +150,7 @@ Jeder Push mit Änderungen an der App bekommt eine eigene Software-Version:
 | 0.13.1 | 23 | `v0.13.1` | `ITSAppUsesNonExemptEncryption = NO` (keine Exportfrage mehr beim Upload) |
 | 0.14.0 | 24 | `v0.14.0` | Apple-Watch-App, Fahrt-Kilometer |
 | 0.14.1 | 25 | `v0.14.1` | Uhr bekommt nur bei geöffneter App Daten (Akku) |
+| 0.14.2 | 26 | `v0.14.2` | Startseite im Flyer-Stil, Installationsanleitung, Titelbild, Watch-Screenshots (nur Doku) |
 
 ¹ Build-Nummer wurde vor v0.3.0 noch nicht hochgezählt.
 
@@ -157,6 +224,6 @@ Weitere Details siehe [docs/anforderungen.md](docs/anforderungen.md).
 
 ---
 
-*Öffentlicher Export (Version 0.14.1). Private Voreinstellungen: `Config/PrivateDefaults.example.json` nach
+*Öffentlicher Export (Version 0.14.2). Private Voreinstellungen: `Config/PrivateDefaults.example.json` nach
 `GPSTracker/Resources/PrivateDefaults.json` kopieren, Signatur: `Config/Local.example.xcconfig` nach
 `Config/Local.xcconfig`.*
