@@ -4,6 +4,13 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## [Unreleased]
 
+## [0.14.3] – 2026-12-06 · Build 27
+
+### Doku
+- **Titelbilder in höherer Auflösung (3840 × 1600):** beide Bilder mit gleichem Seed neu erzeugt und von Draw Things
+  mit Real-ESRGAN X4+ vierfach hochgerechnet (statt einfacher Vergrößerung), danach auf 3840 × 1600 verkleinert.
+  Embleme und Schriftzüge wie in 0.14.2 entfernt.
+
 ## [0.14.2] – 2026-12-06 · Build 26
 
 ### Doku

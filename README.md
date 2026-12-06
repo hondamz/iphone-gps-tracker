@@ -72,7 +72,7 @@ Fernbedienung. Für Tests gibt es zwei Simulations-Betriebsarten (Mainz/Paderbor
 
 | | |
 |---|---|
-| **Status** | v0.14.2 (Build 26) – Startseite im Flyer-Stil, Installationsanleitung; seit 0.14.1 Apple-Watch-App (Kilometer, Start/Stopp, Privat/Geschäftlich, Fahrzeug), Daten nur bei geöffneter Uhr-App; seit 0.13.1 Exportverschlüsselung in der Info.plist erklärt; seit 0.13.0 aktuelles Fahrzeug auf der Live-Karte (geht mit jedem Punkt an den Viewer), Nebenkosten je Beleg (Waschen, Scheibenreiniger, Sonstiges – auch ohne Tanken); seit 0.12.1 Backup im Hintergrund; seit 0.12.0 Fahrzeuge, Reiter „Tanken“, Abgleich mit dem Tracking-Viewer; in TestFlight: 0.14.1 (25), seit 06.12.2026 |
+| **Status** | v0.14.3 (Build 27) – Startseite im Flyer-Stil, Installationsanleitung, Titelbilder in 3840 × 1600; seit 0.14.1 Apple-Watch-App (Kilometer, Start/Stopp, Privat/Geschäftlich, Fahrzeug), Daten nur bei geöffneter Uhr-App; seit 0.13.1 Exportverschlüsselung in der Info.plist erklärt; seit 0.13.0 aktuelles Fahrzeug auf der Live-Karte (geht mit jedem Punkt an den Viewer), Nebenkosten je Beleg (Waschen, Scheibenreiniger, Sonstiges – auch ohne Tanken); seit 0.12.1 Backup im Hintergrund; seit 0.12.0 Fahrzeuge, Reiter „Tanken“, Abgleich mit dem Tracking-Viewer; in TestFlight: 0.14.1 (25), seit 06.12.2026 |
 | **Plattform** | iPhone, iOS 18+ · Apple Watch, watchOS 11+ (Fernbedienung) · Swift 6 · SwiftUI · SwiftData · MapKit |
 | **Repository** | `<privates Git-Repo>` (privater Git-Server, privat) |
 | **Lokaler Ordner** | `iphone-gps-tracker` (Git-Arbeitskopie, Synology Drive) |
@@ -151,6 +151,7 @@ Jeder Push mit Änderungen an der App bekommt eine eigene Software-Version:
 | 0.14.0 | 24 | `v0.14.0` | Apple-Watch-App, Fahrt-Kilometer |
 | 0.14.1 | 25 | `v0.14.1` | Uhr bekommt nur bei geöffneter App Daten (Akku) |
 | 0.14.2 | 26 | `v0.14.2` | Startseite im Flyer-Stil, Installationsanleitung, Titelbild, Watch-Screenshots (nur Doku) |
+| 0.14.3 | 27 | `v0.14.3` | Titelbilder neu in 3840 × 1600 (Real-ESRGAN X4+), nur Doku |
 
 ¹ Build-Nummer wurde vor v0.3.0 noch nicht hochgezählt.
 
@@ -224,6 +225,6 @@ Weitere Details siehe [docs/anforderungen.md](docs/anforderungen.md).
 
 ---
 
-*Öffentlicher Export (Version 0.14.2). Private Voreinstellungen: `Config/PrivateDefaults.example.json` nach
+*Öffentlicher Export (Version 0.14.3). Private Voreinstellungen: `Config/PrivateDefaults.example.json` nach
 `GPSTracker/Resources/PrivateDefaults.json` kopieren, Signatur: `Config/Local.example.xcconfig` nach
 `Config/Local.xcconfig`.*
