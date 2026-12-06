@@ -42,6 +42,13 @@ tragen dieses Fahrzeug, der Tracking-Viewer (ab 0.23.0) ordnet die Fahrten danac
 - Mehr Detail = kleinerer Mindestabstand (mehr Daten, etwas mehr Akku). Zu Fuß 5–10 m, Auto 25–50 m.
 - Messungen schlechter als *max. Ungenauigkeit* (z. B. in Gebäuden) werden verworfen.
 
+## 3a. Apple Watch
+- Die Watch-App kommt mit der iPhone-App mit (bei Bedarf in der Watch-App des iPhones unter „Verfügbare Apps“
+  installieren). Die iPhone-App einmal öffnen, dann zeigt die Uhr Kilometer und Zustand.
+- Auf der Uhr: **Start/Stopp**, **Privat/Geschäftlich** und **Fahrzeug** wählen – alles wirkt sofort auf dem iPhone.
+- Damit der Start von der Uhr auch bei geschlossener iPhone-App klappt: in den Einstellungen „„Immer“ erlauben
+  anfragen“ antippen und in iOS „Immer“ wählen.
+
 ## 4. Verlauf ansehen
 - Tab **Verlauf** → Zeitraum wählen; mit dem Slider die Fahrt „abspielen“.
 - Den Standard-Zeitraum stellst du in den Einstellungen ein.

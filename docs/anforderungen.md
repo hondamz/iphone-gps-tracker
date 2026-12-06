@@ -107,6 +107,16 @@ Status: ✅ umgesetzt · 🟡 teilweise/vorläufig · ⬜ offen
 | F-12 | Aktuelles Fahrzeug auf der Live-Karte per Knopf einstellen | ✅ | Fahrzeug-Knopf unter Privat/Geschäftlich; je Punkt `vehicleUid`, Viewer ordnet Fahrten zu (v0.13.0) |
 | F-13 | Einstellungen: „Übertragung an Viewer-Server“, Fahrzeuge vor Serverzielen, „Daten Export & Import“ | ✅ | v0.13.0 |
 
+## Apple Watch
+
+| ID | Anforderung | Status | Umsetzung |
+|---|---|---|---|
+| W-01 | Zusätzliche App für die Apple Watch | ✅ | Target `GPSTrackerWatch`, eingebettet in die iPhone-App, WatchConnectivity (v0.14.0) |
+| W-02 | Anzeige der aktuell aufgezeichneten Kilometer | ✅ | Fahrt seit letztem Start + heute, vom iPhone gezählt (v0.14.0) |
+| W-03 | Aufzeichnung starten/stoppen | ✅ | Befehl an `LocationTracker.setRecording` (v0.14.0) |
+| W-04 | Auswahl privat oder geschäftlich | ✅ | zwei Knöpfe, setzt `SettingsStore.tripCategory` (v0.14.0) |
+| W-05 | Fahrzeugauswahl | ✅ | Liste der aktiven Fahrzeuge, setzt `currentVehicleUID` (v0.14.0) |
+
 ## Projekt
 
 | ID | Anforderung | Status |

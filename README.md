@@ -7,8 +7,8 @@ Simulations-Betriebsarten (Mainz/Paderborn/Deutschland und Flughafen Köln/Bonn)
 
 | | |
 |---|---|
-| **Status** | v0.13.1 (Build 23) – Exportverschlüsselung in der Info.plist erklärt; seit 0.13.0 aktuelles Fahrzeug auf der Live-Karte (geht mit jedem Punkt an den Viewer), Nebenkosten je Beleg (Waschen, Scheibenreiniger, Sonstiges – auch ohne Tanken); seit 0.12.1 Backup im Hintergrund; seit 0.12.0 Fahrzeuge, Reiter „Tanken“, Abgleich mit dem Tracking-Viewer; in TestFlight: 0.13.0 (22), seit 05.12.2026 |
-| **Plattform** | iPhone, iOS 18+ · Swift 6 · SwiftUI · SwiftData · MapKit |
+| **Status** | v0.14.1 (Build 25) – Apple-Watch-App (Kilometer, Start/Stopp, Privat/Geschäftlich, Fahrzeug), Daten nur bei geöffneter Uhr-App; seit 0.13.1 Exportverschlüsselung in der Info.plist erklärt; seit 0.13.0 aktuelles Fahrzeug auf der Live-Karte (geht mit jedem Punkt an den Viewer), Nebenkosten je Beleg (Waschen, Scheibenreiniger, Sonstiges – auch ohne Tanken); seit 0.12.1 Backup im Hintergrund; seit 0.12.0 Fahrzeuge, Reiter „Tanken“, Abgleich mit dem Tracking-Viewer; in TestFlight: 0.13.0 (22), seit 05.12.2026 |
+| **Plattform** | iPhone, iOS 18+ · Apple Watch, watchOS 11+ (Fernbedienung) · Swift 6 · SwiftUI · SwiftData · MapKit |
 | **Repository** | `<privates Git-Repo>` (privater Git-Server, privat) |
 | **Lokaler Ordner** | `iphone-gps-tracker` (Git-Arbeitskopie, Synology Drive) |
 
@@ -82,6 +82,8 @@ Jeder Push mit Änderungen an der App bekommt eine eigene Software-Version:
 | 0.12.2 | 21 | `v0.12.2` | Backup erstellen im Hintergrund, mit Fortschrittsanzeige |
 | 0.13.0 | 22 | `v0.13.0` | Aktuelles Fahrzeug (Live-Karte, je Punkt `vehicleUid`), Nebenkosten je Beleg, Einstellungen umsortiert |
 | 0.13.1 | 23 | `v0.13.1` | `ITSAppUsesNonExemptEncryption = NO` (keine Exportfrage mehr beim Upload) |
+| 0.14.0 | 24 | `v0.14.0` | Apple-Watch-App, Fahrt-Kilometer |
+| 0.14.1 | 25 | `v0.14.1` | Uhr bekommt nur bei geöffneter App Daten (Akku) |
 
 ¹ Build-Nummer wurde vor v0.3.0 noch nicht hochgezählt.
 
@@ -134,12 +136,16 @@ GPSTracker/
   Views/                  Live-Karte, Verlauf, GPS-Daten, Tanken, Fahrzeuge, Einstellungen, Serverziel-Details
   Support/                Formatierung, Genauigkeitsbewertung, Segmentierung der Spur
   Resources/              SimulationRoutes.json (Routen, Ausflüge), AirportGraph.json (Flughafen-Wegenetz)
+GPSTrackerWatch/          Apple-Watch-App (eigenes Target): PhoneLink (WatchConnectivity), Hauptansicht, Fahrzeugwahl
+Shared/                   Dateien für beide Targets: WatchLink.swift (WatchState, WatchCommand)
 tools/                    build_simulation_routes.py (Routen/Wegenetz aus OSM/OSRM/BRouter),
                           export_github.sh (bereinigter Export nach GitHub)
 docs/                     Projektdokumentation
 ```
 
-Neue Swift-Dateien einfach im Ordner `GPSTracker/` anlegen – Xcode nimmt sie automatisch ins Target auf.
+Neue Swift-Dateien einfach im Ordner `GPSTracker/` (iPhone), `GPSTrackerWatch/` (Uhr) oder `Shared/` (beide) anlegen –
+Xcode nimmt sie automatisch ins passende Target auf. Die Watch-App baut automatisch mit dem Schema `GPSTracker` mit
+(Abhängigkeit + Einbettung); zum Starten auf der Uhr das Schema `GPSTrackerWatch` wählen.
 
 ## Offene Punkte
 
@@ -151,6 +157,6 @@ Weitere Details siehe [docs/anforderungen.md](docs/anforderungen.md).
 
 ---
 
-*Öffentlicher Export (Version 0.13.1). Private Voreinstellungen: `Config/PrivateDefaults.example.json` nach
+*Öffentlicher Export (Version 0.14.1). Private Voreinstellungen: `Config/PrivateDefaults.example.json` nach
 `GPSTracker/Resources/PrivateDefaults.json` kopieren, Signatur: `Config/Local.example.xcconfig` nach
 `Config/Local.xcconfig`.*

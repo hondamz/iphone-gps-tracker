@@ -145,10 +145,7 @@ struct SettingsView: View {
         return Section {
             Toggle("Aufzeichnung aktiv", isOn: Binding(
                 get: { settings.trackingEnabled },
-                set: { on in
-                    settings.trackingEnabled = on
-                    on ? tracker.start() : tracker.stop()
-                }
+                set: { tracker.setRecording($0) }
             ))
             Stepper("Mindestabstand: \(Int(settings.minDistance)) m", value: $settings.minDistance, in: 1...500, step: 5)
             Stepper("Max. Ungenauigkeit: \(Int(settings.maxAccuracy)) m", value: $settings.maxAccuracy, in: 5...500, step: 5)

@@ -237,6 +237,7 @@ nonisolated struct SettingsSnapshot: Codable, Sendable {
 final class SettingsStore {
     private enum Key {
         static let trackingEnabled = "trackingEnabled"
+        static let trackingStartedAt = "trackingStartedAt"
         static let trackerName = "trackerName"
         static let simulationMode = "simulationMode"
         static let simulationSpeed = "simulationSpeed"
@@ -270,6 +271,8 @@ final class SettingsStore {
     @ObservationIgnored private let defaults: UserDefaults
 
     var trackingEnabled: Bool { didSet { defaults.set(trackingEnabled, forKey: Key.trackingEnabled) } }
+    /// Beginn der laufenden (bzw. letzten) Fahrt = letztes Einschalten der Aufzeichnung; Bezug für „Fahrt … km“.
+    var trackingStartedAt: Date? { didSet { defaults.set(trackingStartedAt, forKey: Key.trackingStartedAt) } }
     /// Name des Trackers, mit dem der Server die Geräte unterscheidet.
     var trackerName: String { didSet { defaults.set(trackerName, forKey: Key.trackerName) } }
     var simulationMode: SimulationMode { didSet { defaults.set(simulationMode.rawValue, forKey: Key.simulationMode) } }
@@ -315,6 +318,7 @@ final class SettingsStore {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         trackingEnabled = defaults.bool(forKey: Key.trackingEnabled)
+        trackingStartedAt = defaults.object(forKey: Key.trackingStartedAt) as? Date
         trackerName = defaults.string(forKey: Key.trackerName) ?? Self.deviceName
         simulationMode = defaults.string(forKey: Key.simulationMode).flatMap(SimulationMode.init) ?? .off
         simulationSpeed = defaults.object(forKey: Key.simulationSpeed) as? Int ?? 1

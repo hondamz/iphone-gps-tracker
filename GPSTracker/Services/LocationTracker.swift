@@ -22,6 +22,17 @@ final class LocationTracker {
     private(set) var activeSimulation: SimulationMode = .off
     /// Name der gerade simulierten Route.
     private(set) var simulationRouteName: String?
+    /// Strecke der laufenden bzw. letzten Fahrt (seit `SettingsStore.trackingStartedAt`) in Metern.
+    private(set) var tripDistance: Double = 0
+    /// Heute aufgezeichnete Strecke in Metern (Tag von `distanceDay`).
+    private(set) var todayDistanceValue: Double = 0
+    /// Kalendertag, auf den sich `todayDistanceValue` bezieht.
+    private(set) var distanceDay = Calendar.current.startOfDay(for: .now)
+
+    /// Heute aufgezeichnete Strecke; nach Mitternacht ohne neuen Punkt 0.
+    var todayDistance: Double {
+        Calendar.current.isDate(distanceDay, inSameDayAs: .now) ? todayDistanceValue : 0
+    }
 
     var isSimulating: Bool { activeSimulation != .off }
 
@@ -41,7 +52,24 @@ final class LocationTracker {
         self.settings = settings
         authorizationStatus = manager.authorizationStatus
         accuracyAuthorization = manager.accuracyAuthorization
+        if settings.trackingEnabled, settings.trackingStartedAt == nil { settings.trackingStartedAt = .now }
         reloadLastStored()
+    }
+
+    /// Schaltet die Aufzeichnung ein oder aus (Live-Karte, Einstellungen, Apple Watch).
+    /// Einschalten beginnt eine neue Fahrt: der Fahrt-Kilometerzähler startet bei 0.
+    func setRecording(_ on: Bool) {
+        guard on != settings.trackingEnabled || on != isRunning else { return }
+        settings.trackingEnabled = on
+        if on {
+            if !isRunning || settings.trackingStartedAt == nil {
+                settings.trackingStartedAt = .now
+                tripDistance = 0
+            }
+            start()
+        } else {
+            stop()
+        }
     }
 
     /// Startet die Aufzeichnung. Muss beim ersten Mal im Vordergrund aufgerufen werden,
@@ -115,6 +143,41 @@ final class LocationTracker {
         var descriptor = FetchDescriptor<TrackPoint>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)])
         descriptor.fetchLimit = 1
         lastStoredLocation = (try? context.fetch(descriptor))?.first?.location
+        recomputeDistances()
+    }
+
+    /// Fahrt- und Tageskilometer einmalig aus der Datenbank berechnen (Start, Löschen, Wiederherstellen);
+    /// danach zählt `handle` mit jedem gespeicherten Punkt weiter.
+    private func recomputeDistances() {
+        let today = Calendar.current.startOfDay(for: .now)
+        let tripStart = settings.trackingStartedAt
+        let from = min(today, tripStart ?? today)
+        let descriptor = FetchDescriptor<TrackPoint>(predicate: #Predicate { $0.timestamp >= from },
+                                                     sortBy: [SortDescriptor(\.timestamp)])
+        let points = (try? context.fetch(descriptor)) ?? []
+        var trip = 0.0, day = 0.0
+        for (previous, next) in zip(points, points.dropFirst()) where !TrackSegments.isGap(previous, next) {
+            let meters = next.location.distance(from: previous.location)
+            if let tripStart, previous.timestamp >= tripStart { trip += meters }
+            if previous.timestamp >= today { day += meters }
+        }
+        tripDistance = trip
+        todayDistanceValue = day
+        distanceDay = today
+    }
+
+    /// Zählt die Strecke zum zuletzt gespeicherten Punkt zu Fahrt und Tag (nicht über Pausen > 5 min).
+    private func addDistance(to location: CLLocation) {
+        let day = Calendar.current.startOfDay(for: location.timestamp)
+        if day != distanceDay {
+            distanceDay = day
+            todayDistanceValue = 0
+        }
+        guard let last = lastStoredLocation,
+              location.timestamp.timeIntervalSince(last.timestamp) <= TrackSegments.maxGap else { return }
+        let meters = location.distance(from: last)
+        if let tripStart = settings.trackingStartedAt, last.timestamp >= tripStart { tripDistance += meters }
+        if last.timestamp >= day { todayDistanceValue += meters }
     }
 
     private func handle(_ update: CLLocationUpdate) {
@@ -138,6 +201,7 @@ final class LocationTracker {
             diagnostic = "Speichern fehlgeschlagen: \(error.localizedDescription)"
             return
         }
+        addDistance(to: location)
         lastStoredLocation = location
         storedSinceLaunch += 1
         onPointStored?()

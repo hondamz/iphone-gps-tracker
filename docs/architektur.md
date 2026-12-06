@@ -92,6 +92,25 @@ Stand: v0.5.0 (04.10.2026)
 4. Ist die Aufzeichnung eingeschaltet, startet `GPSTrackerApp.init()` sie bei jedem App-Start neu –
    auch wenn iOS die App im Hintergrund neu startet.
 
+### Apple Watch (seit 0.14.0)
+- Target `GPSTrackerWatch` (watchOS 11+, `WKCompanionAppBundleIdentifier` = iPhone-App), eingebettet per
+  „Embed Watch Content“ unter `GPSTracker.app/Watch/`. `Shared/WatchLink.swift` gehört zu beiden Targets.
+- **Akku (seit 0.14.1): Daten fließen nur, solange die Uhr-App im Vordergrund ist.** Die Uhr meldet sich per
+  `WatchCommand.setVisible(true)` an (Antwort = aktueller Stand) und mit `setVisible(false)` ab; verliert das iPhone die
+  Verbindung (`sessionReachabilityDidChange`), gilt sie ebenfalls als abgemeldet. Kein Application Context, keine
+  Hintergrund-Weckungen der Uhr.
+- iPhone: `WatchSyncService` (Services/WatchSyncService.swift) beobachtet Aufzeichnung, Kategorie, Fahrzeug,
+  Kilometer und Diagnose (`withObservationTracking`) sowie jedes `ModelContext.didSave` (Fahrzeugliste) – bei
+  abgemeldeter Uhr wird dabei nichts berechnet. Bei angemeldeter Uhr geht `WatchState` als JSON per `sendMessage`:
+  Schalter-Änderungen sofort, reine Kilometer-Änderungen höchstens alle 10 s.
+- Uhr: `PhoneLink` zeigt beim Start den zuletzt gespeicherten Stand, Änderungen sofort (optimistisch) und schickt
+  `WatchCommand` per `sendMessage` mit Antwort; nicht erreichbar → Benutzer-Befehle über `transferUserInfo`
+  (Anmeldung/Abfrage nicht). Die Antwort-Closures entstehen in einer `nonisolated` Funktion, weil WatchConnectivity sie auf
+  einer eigenen Queue aufruft (eine MainActor-Closure würde dort abstürzen).
+- Kilometer: `LocationTracker.tripDistance`/`todayDistance` werden beim Start (und nach Löschen/Wiederherstellen)
+  aus der Datenbank berechnet und danach je gespeichertem Punkt fortgeschrieben; Fahrtbeginn =
+  `SettingsStore.trackingStartedAt` (gesetzt bei jedem Einschalten über `setRecording`).
+
 ### Simulation
 - `LocationTracker.start()` startet bei aktiver Betriebsart den `LocationSimulator`; dessen Positionen
   laufen durch denselben Filter/Speicherweg wie echte GPS-Daten, mit `source = simulation-…`.

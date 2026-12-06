@@ -102,7 +102,22 @@ Deutschland“), also keine echten Fahrten und keine eingerichteten Server.
 - **Daten**: alle GPS-Daten löschen (mit Bestätigung).
 - **Info**: Software-Version „0.3.0 (3)“, Geräte-ID (wird an den Server mitgesendet), OSM-Hinweis.
 
+## Apple Watch (seit 0.14.0)
+Die Watch-App ist eine Fernbedienung: Sie zeichnet selbst nicht auf, sondern zeigt den Zustand des iPhones und
+schickt Befehle dorthin.
+- **Kilometer**: groß die Strecke der laufenden Fahrt (seit dem letzten Start; nach dem Stopp „Letzte Fahrt“),
+  darunter die Strecke von heute.
+- **Start/Stopp**: blau = starten, rot = stoppen. Wirkt wie der Knopf auf der Live-Karte.
+- **Privat/Geschäftlich**: zwei Knöpfe, der aktive ist gefüllt (grün bzw. orange). Gilt für alle Punkte ab jetzt.
+- **Fahrzeug**: Zeile antippen → Liste der aktiven Fahrzeuge vom iPhone und „Kein Fahrzeug“.
+- **Status** unten: „iPhone nicht verbunden“, Hinweise des Standortdienstes, „Simulation aktiv“, Uhrzeit des letzten
+  Stands. Ohne Verbindung gesendete Befehle werden nachgereicht.
+- **Akku:** Daten bekommt die Uhr nur, solange die App geöffnet ist (Kilometer alle 10 s, Schalter sofort). Ist sie
+  geschlossen oder das Handgelenk gesenkt, schickt das iPhone nichts; beim Öffnen holt sie sich sofort den Stand.
+
 ## Hintergrundverhalten
 - Aufzeichnung läuft weiter, wenn die App im Hintergrund ist (blaue Standortanzeige in der Statusleiste).
 - Wird die App von iOS beendet und neu gestartet, setzt sie die Aufzeichnung automatisch fort.
 - Zeitgesteuerte Übertragung nutzt zusätzlich iOS-Hintergrundaktualisierung.
+- Ein Befehl der Apple Watch startet die iPhone-App bei Bedarf im Hintergrund. Die Aufzeichnung lässt sich so nur
+  starten, wenn der Standortzugriff auf „Immer“ steht.

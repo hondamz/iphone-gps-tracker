@@ -9,6 +9,7 @@ struct GPSTrackerApp: App {
     private let uploads: UploadService
     private let backup: BackupService
     private let fuelSync: FuelSyncService
+    private let watchSync: WatchSyncService
 
     @Environment(\.scenePhase) private var scenePhase
 
@@ -31,9 +32,12 @@ struct GPSTrackerApp: App {
         self.uploads = uploads
         backup = BackupService(context: context, settings: settings)
         fuelSync = FuelSyncService(context: context, settings: settings)
+        watchSync = WatchSyncService(context: context, settings: settings, tracker: tracker)
 
         // Aufzeichnung nach (Hintergrund-)Neustart der App fortsetzen.
         if settings.trackingEnabled { tracker.start() }
+        // Apple Watch: Zustand senden, Befehle annehmen (startet die App auch im Hintergrund).
+        watchSync.activate()
     }
 
     var body: some Scene {
@@ -44,6 +48,7 @@ struct GPSTrackerApp: App {
                 .environment(uploads)
                 .environment(backup)
                 .environment(fuelSync)
+                .environment(watchSync)
         }
         .modelContainer(container)
         .onChange(of: scenePhase) { _, phase in
@@ -52,6 +57,7 @@ struct GPSTrackerApp: App {
             uploads.refreshPendingCount()
             Task { await uploads.uploadIfScheduledDue() }
             Task { await fuelSync.sync() }
+            watchSync.scheduleUpdate(force: true)
             uploads.scheduleBackgroundRefresh()
         }
         .backgroundTask(.appRefresh(UploadService.refreshTaskID)) { [uploads] in

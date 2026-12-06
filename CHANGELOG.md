@@ -4,6 +4,54 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## [Unreleased]
 
+## [0.14.1] – 2026-12-06 · Build 25
+
+### Geändert
+- **Apple Watch schont den Akku:** Das iPhone schickt nur noch Daten, solange die Uhr-App im Vordergrund ist.
+  Beim Öffnen meldet sich die Uhr an (`WatchCommand.setVisible(true)`) und bekommt als Antwort sofort den aktuellen
+  Stand; danach Schalter-Änderungen sofort, Kilometer höchstens alle **10 s**. Beim Schließen/Senken des Handgelenks
+  meldet sie sich ab (bzw. das iPhone merkt es am Verbindungsverlust) – dann geht **nichts** mehr an die Uhr.
+- Kein Application Context mehr (vorher bei jeder Kilometer-Änderung bis alle 5 s, auch bei geschlossener Uhr-App).
+  Bis die Antwort da ist, zeigt die Uhr den zuletzt gespeicherten Stand mit „Stand hh:mm“.
+- iPhone: Ist die Uhr-App zu, wird der Uhr-Zustand gar nicht erst berechnet (keine Fahrzeug-Abfrage je Punkt).
+- Befehle von der Uhr (Start/Stopp, Privat/Geschäftlich, Fahrzeug) werden wie bisher ohne Verbindung nachgereicht.
+
+### Getestet
+- Simulator-Paar iPhone 17 + Watch Ultra 4, Deutschland-Simulation läuft: Uhr-App zu → 0 Nachrichten in 40 s;
+  Uhr-App offen → Antwort beim Öffnen, dann Kilometer genau im 10-s-Takt; wieder zu → 0 Nachrichten in 40 s.
+
+## [0.14.0] – 2026-12-06 · Build 24
+
+### Neu
+- **Apple-Watch-App** (watchOS 11+, wird mit der iPhone-App installiert): Fernbedienung für die Aufzeichnung auf dem
+  iPhone – aufgezeichnet wird weiterhin nur dort.
+  - Anzeige der Kilometer der **laufenden Fahrt** (bzw. „Letzte Fahrt“ nach dem Stopp) und **heute**.
+  - **Start/Stopp** der Aufzeichnung.
+  - **Privat/Geschäftlich**: zwei Knöpfe, der gewählte ist farbig gefüllt.
+  - **Fahrzeug**: Liste der aktiven Fahrzeuge vom iPhone und „Kein Fahrzeug“.
+  - Verbindung per WatchConnectivity: Zustand per Application Context (+ Sofortnachricht, wenn erreichbar),
+    Kilometer höchstens alle 5 s; Befehle per Nachricht mit Antwort, ohne Verbindung über die Warteschlange
+    (`transferUserInfo`) nachgereicht. Die Uhr merkt sich den letzten Stand für den nächsten Start.
+- **Fahrt-Kilometer**: Jedes Einschalten der Aufzeichnung beginnt eine Fahrt (`trackingStartedAt`); Fahrt- und
+  Tagesstrecke zählt der `LocationTracker` mit jedem gespeicherten Punkt mit (Pausen > 5 min werden wie in der Karte
+  nicht überbrückt). Die Live-Karte zeigt „Fahrt … km“ in der Statuszeile.
+
+### Geändert
+- Start/Stopp läuft für Live-Karte, Einstellungen und Uhr über `LocationTracker.setRecording(_:)`.
+- Xcode-Projekt: neues Target `GPSTrackerWatch` (Bundle-ID `io.github.hondamz.gpstracker.watchkitapp`, eingebettet
+  über „Embed Watch Content“), gemeinsamer Ordner `Shared/` (Datentypen `WatchState`, `WatchCommand`), eigenes
+  Schema `GPSTrackerWatch`.
+
+### Hinweis
+- Startet man die Aufzeichnung von der Uhr, während die iPhone-App nicht im Vordergrund ist, braucht die App die
+  Standortfreigabe **„Immer“** – sonst meldet die Uhr „App muss für den Start im Vordergrund sein“.
+
+### Getestet
+- Simulator-Paar iPhone 17 (iOS 27.2) + Apple Watch Ultra 4 (watchOS 27.2) mit Deutschland-Simulation: Start von der
+  Uhr, Kilometer auf beiden Seiten gleich (2,67 km), Umschalten auf Geschäftlich und Stopp kommen auf dem iPhone an.
+  Fahrzeugauswahl auf der Uhr nur gebaut, nicht mit echten Fahrzeugen durchgeklickt. Release-Build (generic iOS) mit
+  Paketprüfung erfolgreich.
+
 ## [0.13.1] – 2026-12-05 · Build 23
 
 ### Geändert

@@ -215,8 +215,7 @@ struct LiveMapView: View {
     private var statusBar: some View {
         HStack(spacing: 12) {
             Button {
-                settings.trackingEnabled.toggle()
-                settings.trackingEnabled ? tracker.start() : tracker.stop()
+                tracker.setRecording(!settings.trackingEnabled)
             } label: {
                 Label(tracker.isRunning ? "Stopp" : "Start",
                       systemImage: tracker.isRunning ? "stop.circle.fill" : "record.circle")
@@ -231,7 +230,7 @@ struct LiveMapView: View {
                     Label("\(Format.meters(location.horizontalAccuracy, plusMinus: true)) (\(quality.title))",
                           systemImage: "scope")
                         .foregroundStyle(quality.color)
-                    Text("\(Format.speed(location.speed)) · heute \(todayPoints.count) Punkte")
+                    Text("\(Format.speed(location.speed)) · Fahrt \(Format.distance(tracker.tripDistance)) · heute \(todayPoints.count) Punkte")
                         .foregroundStyle(.secondary)
                     categoryLabel
                 } else {
